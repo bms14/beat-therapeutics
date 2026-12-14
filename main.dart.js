@@ -39135,7 +39135,7 @@ A.UX.prototype={
 $0(){return A.hD(A.c7("https://recuperarportugal.gov.pt/",0,null))},
 $S:0}
 A.UY.prototype={
-$0(){return A.hD(A.c7("https://beattherapeutics.com/assets/files/ficha_de_projeto.pdf",0,null))},
+$0(){return A.hD(A.c7("/assets/assets/files/ficha_de_projeto.pdf",0,null))},
 $S:0}
 A.UZ.prototype={
 $0(){var s=0,r=A.Q(t.H)
