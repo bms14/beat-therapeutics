@@ -1,0 +1,5 @@
+PASS: 40 images decoded and inventoried; 10 exact Figma hashes; 23 logos checked against manifest; 6 portrait PNGs.
+PASS: 3 news articles, 5 publication findings, 4 news hyperlinks, 7 navigation anchors, 18 team links, 3 therapeutic-area DOI destinations; preview data equals Flutter news data.
+PASS: JavaScript syntax (if Node installed).
+OPEN: science_stage_4.png differs from latest Figma asset 349:186. Replace with exact export before sign-off.
+OPEN: Flutter SDK/analyze/test/build and full browser navigation; live remote hyperlinks, font rendering, accessibility, real contact email and GDPR approval.

@@ -1,0 +1,209 @@
+[
+  {
+    "index": 0,
+    "name": "Portugal Ventures",
+    "file": "assets/partners/figma/00_portugal_ventures.png",
+    "sourceFigmaHash": "9d67cb2de37e5fc4586ca0e387e2db98fc4ff4c9",
+    "fileHash": "9d67cb2de37e5fc4586ca0e387e2db98fc4ff4c9",
+    "section": "funding",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 1,
+    "name": "WomenTechEU",
+    "file": "assets/partners/figma/01_womentecheu.png",
+    "sourceFigmaHash": "e7bf043ccc3de51e811789155f78bd3e74ec7f89",
+    "fileHash": "e7bf043ccc3de51e811789155f78bd3e74ec7f89",
+    "section": "funding",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 2,
+    "name": "Gilead GÉNESE",
+    "file": "assets/partners/figma/02_gilead_genese.jpg",
+    "sourceFigmaHash": "2c6994d2c803e70d28d45e5c6aae0992e465aeaf",
+    "fileHash": "29caa5e624825f2d74e2257e76407ff4662eae15",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 3,
+    "name": "Bluepharma Innovation Award",
+    "file": "assets/partners/figma/03_bluepharma_innovation_award.png",
+    "sourceFigmaHash": "fda41e4ab7ad103f85e95235a09ea05ed613d7e1",
+    "fileHash": "a78e689eca117697850a32255bdf74c64fcdd99c",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 4,
+    "name": "EIT Health InnoStars",
+    "file": "assets/partners/figma/04_eit_health_innostars.png",
+    "sourceFigmaHash": "d0b862c28a66b125ae71cd35b1a8049c8e3b45bf",
+    "fileHash": "afb7d9d165e7f546c2fbe7e016a6a230b3f3d4e1",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 5,
+    "name": "Startup Olé",
+    "file": "assets/partners/figma/05_startup_ole.png",
+    "sourceFigmaHash": "2179f289f2368ccfdd4f52fb6a1599ee9b426bec",
+    "fileHash": "2179f289f2368ccfdd4f52fb6a1599ee9b426bec",
+    "section": "funding",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 6,
+    "name": "BIP Acceleration",
+    "file": "assets/partners/figma/06_bip_acceleration.png",
+    "sourceFigmaHash": "5fd839940d315c9db27989948227ba828f6b50a2",
+    "fileHash": "5fd839940d315c9db27989948227ba828f6b50a2",
+    "section": "funding",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 7,
+    "name": "Ready2Scale",
+    "file": "assets/partners/figma/07_ready2scale.jpg",
+    "sourceFigmaHash": "57acff93d54d7b3ae8cbedbd1300d7372f6f3f2b",
+    "fileHash": "57acff93d54d7b3ae8cbedbd1300d7372f6f3f2b",
+    "section": "funding",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 8,
+    "name": "UI.CAN",
+    "file": "assets/partners/figma/08_ui_can.png",
+    "sourceFigmaHash": "5b683a7e8ebc2ea7736ed79ae2ed52686281f37f",
+    "fileHash": "77b2ad67ef4d5e61fbd4c07f33b56db66bc50af8",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 9,
+    "name": "iUP25k",
+    "file": "assets/partners/figma/09_iup25k.png",
+    "sourceFigmaHash": "a26af3b152e8e16d2f8fd3e4b26e0249730e3f8e",
+    "fileHash": "a26af3b152e8e16d2f8fd3e4b26e0249730e3f8e",
+    "section": "funding",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 10,
+    "name": "INNOV-ID",
+    "file": "assets/partners/figma/10_innov_id.jpg",
+    "sourceFigmaHash": "d8c9e2386f7eaff31fe26ab97d679822de811e22",
+    "fileHash": "f9c6e748c3c99dc2885466fb9e51296811ed4da3",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 11,
+    "name": "Prémio Jovem Empreendedor",
+    "file": "assets/partners/figma/11_premio_jovem_empreendedor.jpg",
+    "sourceFigmaHash": "72f24bde18d9471dba760bd5ce6cf08ef3467ef2",
+    "fileHash": "0e90d6deb59b46320fd4f5a2b8a29db345ef3344",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 12,
+    "name": "PRR",
+    "file": "assets/partners/figma/12_prr.png",
+    "sourceFigmaHash": "57d0461858c430f732a2ee377b3357f39d25b798",
+    "fileHash": "adfc2974e618de9283c23d923ec3a316c848c7b5",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 13,
+    "name": "Born from Knowledge",
+    "file": "assets/partners/figma/13_born_from_knowledge.png",
+    "sourceFigmaHash": "56d332d2d89008ecfc9f34efbfa7c8e5af4d6601",
+    "fileHash": "0e3a717bc5cc33b39d3fea0bcb0f7a6ef6cc579d",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 14,
+    "name": "Os Melhores & As Maiores",
+    "file": "assets/partners/figma/14_os_melhores_as_maiores.png",
+    "sourceFigmaHash": "10be283815a39229fdd1c460121efada625619ab",
+    "fileHash": "65bf7f79ae3c674c8de8068720499e06c73a70f4",
+    "section": "funding",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 15,
+    "name": "EIT Health European",
+    "file": "assets/partners/figma/15_eit_health_european.png",
+    "sourceFigmaHash": "1b1d3cfccabada248834d3ca36aaef2c99b57012",
+    "fileHash": "1b1d3cfccabada248834d3ca36aaef2c99b57012",
+    "section": "funding",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 16,
+    "name": "FFUP",
+    "file": "assets/partners/figma/16_ffup.png",
+    "sourceFigmaHash": "18680cc19ed7eb4a2635658906ca5ad8a4ccc981",
+    "fileHash": "18680cc19ed7eb4a2635658906ca5ad8a4ccc981",
+    "section": "network",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 17,
+    "name": "i3S",
+    "file": "assets/partners/figma/17_i3s.png",
+    "sourceFigmaHash": "a86b68a54b2ad560524fd338645968a369ba1a4e",
+    "fileHash": "a86b68a54b2ad560524fd338645968a369ba1a4e",
+    "section": "network",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 18,
+    "name": "FFUL",
+    "file": "assets/partners/figma/18_fful.png",
+    "sourceFigmaHash": "451db86fef8eebf3a98a00009d2fb0e292f7da30",
+    "fileHash": "451db86fef8eebf3a98a00009d2fb0e292f7da30",
+    "section": "network",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 19,
+    "name": "UPTEC",
+    "file": "assets/partners/figma/19_uptec.png",
+    "sourceFigmaHash": "c0cf1d45c3b46cb1abfdddffcd4b98f80ce036e0",
+    "fileHash": "df93d2735a61e8f96f21ce80f454baad3f9c3588",
+    "section": "network",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 20,
+    "name": "U.Porto Spin-off",
+    "file": "assets/partners/figma/20_u_porto_spin_off.png",
+    "sourceFigmaHash": "c70fa63b3b6a4da20017e367f2385d56c50b38a8",
+    "fileHash": "c70fa63b3b6a4da20017e367f2385d56c50b38a8",
+    "section": "network",
+    "exactFigmaBytes": true
+  },
+  {
+    "index": 21,
+    "name": "Universidade Pedagógica de Maputo",
+    "file": "assets/partners/figma/21_universidade_pedagogica_de_maputo.png",
+    "sourceFigmaHash": "3c3fbdb14f966e8aaffe4fbb1750d7655d62d529",
+    "fileHash": "a21343f7422331b9f5766249705cda85963e4d0a",
+    "section": "network",
+    "exactFigmaBytes": false
+  },
+  {
+    "index": 22,
+    "name": "MOG",
+    "file": "assets/partners/figma/22_mog.png",
+    "sourceFigmaHash": "b986b914d3b33b31e1cb295985883225339eb276",
+    "fileHash": "7e34ce201f8f30c44a9f3c2a54179722d85f829a",
+    "section": "network",
+    "exactFigmaBytes": false
+  }
+]

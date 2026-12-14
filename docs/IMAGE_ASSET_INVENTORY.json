@@ -1,0 +1,322 @@
+{
+  "assets/brand/hero_figma.png": {
+    "sha1": "80355b92953818cb224eb7821677e7623253f437",
+    "bytes": 1708509,
+    "pixels": [
+      1672,
+      941
+    ]
+  },
+  "assets/brand/logo_figma.png": {
+    "sha1": "a1014e891464ad51ebfbdfaeae2844fc87aa3ae3",
+    "bytes": 101528,
+    "pixels": [
+      658,
+      230
+    ]
+  },
+  "assets/brand/our_story_plant.jpg": {
+    "sha1": "98e8026e91ca84e5f0225cdae2fef14e2cd77aea",
+    "bytes": 2376989,
+    "pixels": [
+      3024,
+      4032
+    ]
+  },
+  "assets/brand/science_stage_1.png": {
+    "sha1": "b2bcd7531afdac85c51066332b6af6ec24ae6015",
+    "bytes": 1954743,
+    "pixels": [
+      1448,
+      1086
+    ]
+  },
+  "assets/brand/science_stage_2.png": {
+    "sha1": "57ca9deca8f4ea74d3a0031c8f496fcb1188cbba",
+    "bytes": 1983175,
+    "pixels": [
+      1448,
+      1086
+    ]
+  },
+  "assets/brand/science_stage_3.png": {
+    "sha1": "2a9d54a437d34381b65ca1bc83ebb482d47ab8df",
+    "bytes": 2268620,
+    "pixels": [
+      1448,
+      1086
+    ]
+  },
+  "assets/brand/science_stage_4.png": {
+    "sha1": "fa126da09e90b270b60aa162f3109407bcacec42",
+    "bytes": 2251705,
+    "pixels": [
+      1448,
+      1086
+    ]
+  },
+  "assets/news/ena_2026_official.jpg": {
+    "sha1": "7830494f263d73e98518d2107123e70c46660ccd",
+    "bytes": 193717,
+    "pixels": [
+      2560,
+      1138
+    ]
+  },
+  "assets/news/molecular_cancer_full.png": {
+    "sha1": "18a5960507c839deecb3679232d4fc5d95cbfdfa",
+    "bytes": 1291296,
+    "pixels": [
+      1638,
+      2048
+    ]
+  },
+  "assets/news/molecular_cancer_header.png": {
+    "sha1": "e6f1e3d5b48c439c2537e53e78efb68b7f34ae62",
+    "bytes": 316772,
+    "pixels": [
+      1534,
+      762
+    ]
+  },
+  "assets/news/school_of_startups_official.jpg": {
+    "sha1": "c1bfe15accdc2256eb6fd4308e5ab85fb9a0c977",
+    "bytes": 39139,
+    "pixels": [
+      617,
+      324
+    ]
+  },
+  "assets/partners/figma/00_portugal_ventures.png": {
+    "sha1": "9d67cb2de37e5fc4586ca0e387e2db98fc4ff4c9",
+    "bytes": 21536,
+    "pixels": [
+      1276,
+      910
+    ]
+  },
+  "assets/partners/figma/01_womentecheu.png": {
+    "sha1": "e7bf043ccc3de51e811789155f78bd3e74ec7f89",
+    "bytes": 30908,
+    "pixels": [
+      991,
+      372
+    ]
+  },
+  "assets/partners/figma/02_gilead_genese.jpg": {
+    "sha1": "29caa5e624825f2d74e2257e76407ff4662eae15",
+    "bytes": 13024,
+    "pixels": [
+      499,
+      198
+    ]
+  },
+  "assets/partners/figma/03_bluepharma_innovation_award.png": {
+    "sha1": "a78e689eca117697850a32255bdf74c64fcdd99c",
+    "bytes": 134661,
+    "pixels": [
+      760,
+      356
+    ]
+  },
+  "assets/partners/figma/04_eit_health_innostars.png": {
+    "sha1": "afb7d9d165e7f546c2fbe7e016a6a230b3f3d4e1",
+    "bytes": 236736,
+    "pixels": [
+      1330,
+      997
+    ]
+  },
+  "assets/partners/figma/05_startup_ole.png": {
+    "sha1": "2179f289f2368ccfdd4f52fb6a1599ee9b426bec",
+    "bytes": 110557,
+    "pixels": [
+      1920,
+      451
+    ]
+  },
+  "assets/partners/figma/06_bip_acceleration.png": {
+    "sha1": "5fd839940d315c9db27989948227ba828f6b50a2",
+    "bytes": 15908,
+    "pixels": [
+      968,
+      276
+    ]
+  },
+  "assets/partners/figma/07_ready2scale.jpg": {
+    "sha1": "57acff93d54d7b3ae8cbedbd1300d7372f6f3f2b",
+    "bytes": 22030,
+    "pixels": [
+      900,
+      500
+    ]
+  },
+  "assets/partners/figma/08_ui_can.png": {
+    "sha1": "77b2ad67ef4d5e61fbd4c07f33b56db66bc50af8",
+    "bytes": 11512,
+    "pixels": [
+      447,
+      447
+    ]
+  },
+  "assets/partners/figma/09_iup25k.png": {
+    "sha1": "a26af3b152e8e16d2f8fd3e4b26e0249730e3f8e",
+    "bytes": 12582,
+    "pixels": [
+      829,
+      235
+    ]
+  },
+  "assets/partners/figma/10_innov_id.jpg": {
+    "sha1": "f9c6e748c3c99dc2885466fb9e51296811ed4da3",
+    "bytes": 125813,
+    "pixels": [
+      1920,
+      1080
+    ]
+  },
+  "assets/partners/figma/11_premio_jovem_empreendedor.jpg": {
+    "sha1": "0e90d6deb59b46320fd4f5a2b8a29db345ef3344",
+    "bytes": 67985,
+    "pixels": [
+      1200,
+      628
+    ]
+  },
+  "assets/partners/figma/12_prr.png": {
+    "sha1": "adfc2974e618de9283c23d923ec3a316c848c7b5",
+    "bytes": 103776,
+    "pixels": [
+      2048,
+      295
+    ]
+  },
+  "assets/partners/figma/13_born_from_knowledge.png": {
+    "sha1": "0e3a717bc5cc33b39d3fea0bcb0f7a6ef6cc579d",
+    "bytes": 103783,
+    "pixels": [
+      2000,
+      1230
+    ]
+  },
+  "assets/partners/figma/14_os_melhores_as_maiores.png": {
+    "sha1": "65bf7f79ae3c674c8de8068720499e06c73a70f4",
+    "bytes": 17598,
+    "pixels": [
+      554,
+      554
+    ]
+  },
+  "assets/partners/figma/15_eit_health_european.png": {
+    "sha1": "1b1d3cfccabada248834d3ca36aaef2c99b57012",
+    "bytes": 73590,
+    "pixels": [
+      1024,
+      721
+    ]
+  },
+  "assets/partners/figma/16_ffup.png": {
+    "sha1": "18680cc19ed7eb4a2635658906ca5ad8a4ccc981",
+    "bytes": 19474,
+    "pixels": [
+      350,
+      138
+    ]
+  },
+  "assets/partners/figma/17_i3s.png": {
+    "sha1": "a86b68a54b2ad560524fd338645968a369ba1a4e",
+    "bytes": 53004,
+    "pixels": [
+      958,
+      285
+    ]
+  },
+  "assets/partners/figma/18_fful.png": {
+    "sha1": "451db86fef8eebf3a98a00009d2fb0e292f7da30",
+    "bytes": 34292,
+    "pixels": [
+      457,
+      207
+    ]
+  },
+  "assets/partners/figma/19_uptec.png": {
+    "sha1": "df93d2735a61e8f96f21ce80f454baad3f9c3588",
+    "bytes": 12336,
+    "pixels": [
+      768,
+      402
+    ]
+  },
+  "assets/partners/figma/20_u_porto_spin_off.png": {
+    "sha1": "c70fa63b3b6a4da20017e367f2385d56c50b38a8",
+    "bytes": 66812,
+    "pixels": [
+      1200,
+      320
+    ]
+  },
+  "assets/partners/figma/21_universidade_pedagogica_de_maputo.png": {
+    "sha1": "a21343f7422331b9f5766249705cda85963e4d0a",
+    "bytes": 97702,
+    "pixels": [
+      592,
+      592
+    ]
+  },
+  "assets/partners/figma/22_mog.png": {
+    "sha1": "7e34ce201f8f30c44a9f3c2a54179722d85f829a",
+    "bytes": 88362,
+    "pixels": [
+      874,
+      444
+    ]
+  },
+  "assets/photos/ana.png": {
+    "sha1": "36a229b9f52ac52bbbb87b279a1c50eb25edd556",
+    "bytes": 285854,
+    "pixels": [
+      600,
+      600
+    ]
+  },
+  "assets/photos/angela.png": {
+    "sha1": "beaf4cef62c82952dcbb327da3179cfb004574a1",
+    "bytes": 285102,
+    "pixels": [
+      600,
+      600
+    ]
+  },
+  "assets/photos/hugo.png": {
+    "sha1": "553c6659320efece332c816cd364539557d44582",
+    "bytes": 244320,
+    "pixels": [
+      600,
+      600
+    ]
+  },
+  "assets/photos/lucilia.png": {
+    "sha1": "f8952f9753ddcf4b57cbd440e44a9d20ae698ce5",
+    "bytes": 311064,
+    "pixels": [
+      600,
+      600
+    ]
+  },
+  "assets/photos/lucio.png": {
+    "sha1": "f0f129a23b5ee320d74495d312042cf6a97d2ccd",
+    "bytes": 241421,
+    "pixels": [
+      600,
+      600
+    ]
+  },
+  "assets/photos/majose.png": {
+    "sha1": "015b5af03d9e7d9acbae9b5ae89a0338dc3cd2ba",
+    "bytes": 273142,
+    "pixels": [
+      600,
+      600
+    ]
+  }
+}

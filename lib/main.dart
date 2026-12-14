@@ -1,0 +1,816 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+
+const navy = Color(0xFF13244A);
+const cyan = Color(0xFF00C3ED);
+const slate = Color(0xFF65728B);
+const ice = Color(0xFFF4F8FB);
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final data = jsonDecode(await rootBundle.loadString('assets/content/news.json')) as List;
+  final news = data.map((e) => News.fromJson(e as Map<String, dynamic>)).toList();
+  runApp(BeatApp(news: news));
+}
+
+class News {
+  News({required this.id, required this.category, required this.date,
+    required this.title, required this.summary, required this.headline,
+    required this.standfirst, required this.image, required this.body,
+    required this.links, this.articleImage, this.articleDate,
+    this.findingsHeading, this.findings = const []});
+  final String id, category, date, title, summary, headline, standfirst, image;
+  final String? articleImage, articleDate, findingsHeading;
+  final List<String> findings;
+  final List<String> body;
+  final List<Map<String, String>> links;
+  factory News.fromJson(Map<String, dynamic> j) => News(
+    id: j['id'] as String, category: j['category'] as String,
+    date: j['date'] as String, title: j['title'] as String,
+    summary: j['summary'] as String, headline: j['headline'] as String,
+    standfirst: j['standfirst'] as String, image: j['image'] as String,
+    articleImage: j['articleImage'] as String?, articleDate: j['articleDate'] as String?,
+    findingsHeading: j['findingsHeading'] as String?,
+    findings: (j['findings'] as List? ?? const []).cast<String>(),
+    body: (j['body'] as List).cast<String>(),
+    links: (j['links'] as List).map((e) => Map<String, String>.from(e as Map)).toList(),
+  );
+}
+
+Future<void> openExternal(String url) async {
+  final uri = Uri.tryParse(url);
+  if (uri != null && ['https', 'mailto'].contains(uri.scheme)) {
+    await launchUrl(uri, mode: LaunchMode.platformDefault, webOnlyWindowName: uri.scheme == 'https' ? '_blank' : '_self');
+  }
+}
+
+class BeatApp extends StatelessWidget {
+  const BeatApp({super.key, required this.news});
+  final List<News> news;
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'BEAT Therapeutics | First-in-class cancer therapeutics',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: Colors.white,
+      colorScheme: ColorScheme.fromSeed(seedColor: cyan, primary: navy),
+      textTheme: GoogleFonts.figtreeTextTheme(),
+    ),
+    onGenerateRoute: (settings) {
+      final path = (settings.name ?? '/').split('?').first;
+      if (path == '/news') return MaterialPageRoute<void>(builder: (_) => NewsArchive(news: news), settings: settings);
+      if (path == '/privacy') return MaterialPageRoute<void>(builder: (_) => const PrivacyPage(), settings: settings);
+      if (path.startsWith('/news/')) {
+        final id = path.substring('/news/'.length);
+        for (final article in news) {
+          if (article.id == id) return MaterialPageRoute<void>(builder: (_) => NewsArticle(article: article), settings: settings);
+        }
+        return MaterialPageRoute<void>(builder: (_) => NewsArchive(news: news));
+      }
+      return MaterialPageRoute<void>(builder: (_) => HomePage(news: news), settings: settings);
+    },
+  );
+}
+
+TextStyle displayStyle(double size, {Color color = navy}) =>
+  GoogleFonts.newsreader(fontSize: size, fontWeight: FontWeight.w300, color: color, height: 1.07);
+TextStyle bodyStyle(double size, {Color color = slate, FontWeight weight = FontWeight.w400}) =>
+  GoogleFonts.figtree(fontSize: size, fontWeight: weight, color: color, height: 1.55);
+
+class FrameContainer extends StatelessWidget {
+  const FrameContainer({super.key, required this.child, this.paddingTop = 72, this.paddingBottom = 76});
+  final Widget child;
+  final double paddingTop, paddingBottom;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+    final isMobile = c.maxWidth < 760;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(isMobile ? 24 : 56, isMobile ? paddingTop * .65 : paddingTop,
+          isMobile ? 24 : 56, isMobile ? paddingBottom * .65 : paddingBottom),
+      child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1216), child: child)),
+    );
+  });
+}
+
+class Eyebrow extends StatelessWidget {
+  const Eyebrow(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Text(text.toUpperCase(), style: GoogleFonts.figtree(
+    fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: cyan));
+}
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading(this.eyebrow, this.title, {super.key});
+  final String eyebrow, title;
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Eyebrow(eyebrow), const SizedBox(height: 18),
+      Text(title, style: displayStyle(mobile ? 37 : 51)),
+      const SizedBox(height: 32),
+    ]);
+  }
+}
+
+class ActionPill extends StatelessWidget {
+  const ActionPill(this.text, {super.key, required this.onTap, this.filled = true});
+  final String text;
+  final VoidCallback onTap;
+  final bool filled;
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: onTap,
+    iconAlignment: IconAlignment.end,
+    icon: const Icon(Icons.north_east, size: 16),
+    label: Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(text)),
+    style: OutlinedButton.styleFrom(
+      backgroundColor: filled ? navy : Colors.transparent,
+      foregroundColor: filled ? Colors.white : navy,
+      side: const BorderSide(color: navy),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      textStyle: GoogleFonts.figtree(fontWeight: FontWeight.w600),
+    ),
+  );
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, required this.news});
+  final List<News> news;
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final keys = List.generate(8, (_) => GlobalKey());
+  final scrollController = ScrollController();
+  @override
+  void dispose() { scrollController.dispose(); super.dispose(); }
+  @override
+  void initState() { super.initState(); WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted && (ModalRoute.of(context)?.settings.name ?? '').contains('section=contact')) go(7); }); }
+  void go(int i) {
+    if (i == 0 && scrollController.hasClients) { scrollController.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeInOut); return; }
+    final ctx = keys[i].currentContext;
+    if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 550), curve: Curves.easeInOut, alignment: 0.02);
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SingleChildScrollView(controller: scrollController, child: Column(children: [
+      _Navigation(go: go),
+      KeyedSubtree(key: keys[0], child: _Hero(go: go)),
+      KeyedSubtree(key: keys[1], child: const _Science()),
+      KeyedSubtree(key: keys[2], child: const _Pipeline()),
+      KeyedSubtree(key: keys[3], child: const _Story()),
+      KeyedSubtree(key: keys[4], child: const _Team()),
+      KeyedSubtree(key: keys[5], child: const _Partners()),
+      KeyedSubtree(key: keys[6], child: _LatestNews(news: widget.news)),
+      KeyedSubtree(key: keys[7], child: const _Contact()),
+      const _ContactDetails(),
+      const _PrrSection(),
+      _Footer(onContact: () => go(7)),
+    ])),
+  );
+}
+
+class _Navigation extends StatefulWidget {
+  const _Navigation({required this.go});
+  final void Function(int) go;
+  @override
+  State<_Navigation> createState() => _NavigationState();
+}
+class _NavigationState extends State<_Navigation> {
+  bool expanded = false;
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 1100;
+    final items = <(String, int)>[
+      ('Science', 1), ('Pipeline', 2), ('Our story', 3), ('Team', 4), ('Partners', 5), ('News', 6), ('Get in touch', 7),
+    ];
+    return Container(color: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13), child: Center(
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1216),
+      child: Column(children: [
+        Row(children: [
+          InkWell(onTap: () => widget.go(0), child: Image.asset('assets/brand/logo_figma.png', height: 54, width: 142, fit: BoxFit.contain)),
+          const Spacer(),
+          if (!mobile) ...items.map((e) => Padding(padding: const EdgeInsets.only(left: 16),
+            child: e.$2 == 7 ? FilledButton(onPressed: () => widget.go(e.$2), style: FilledButton.styleFrom(backgroundColor: navy, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16)), child: Text(e.$1, style: bodyStyle(14, color: Colors.white, weight: FontWeight.w600))) : TextButton(onPressed: () => widget.go(e.$2), child: Text(e.$1, style: bodyStyle(14, color: navy))))),
+          if (mobile) IconButton(onPressed: () => setState(() => expanded = !expanded),
+            icon: Icon(expanded ? Icons.close : Icons.menu, color: navy), tooltip: 'Open menu'),
+        ]),
+        if (mobile && expanded) ...items.map((e) => ListTile(title: Text(e.$1), onTap: () {
+          setState(() => expanded = false); WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) widget.go(e.$2); });
+        })),
+      ])),
+    ));
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.go});
+  final void Function(int) go;
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+      const Eyebrow('First-in-class cancer therapeutics'), const SizedBox(height: 25),
+      Text('Turning cancer’s instability against it', style: displayStyle(mobile ? 46 : 77)),
+      const SizedBox(height: 22),
+      Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(16)),
+      const SizedBox(height: 28),
+      Wrap(spacing: 12, runSpacing: 12, children: [
+        ActionPill('Get in touch', onTap: () => go(7)),
+        ActionPill('Explore the science', onTap: () => go(1), filled: false),
+      ]),
+    ]);
+    final picture = ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.asset(
+      'assets/brand/hero_figma.png', fit: BoxFit.cover,
+      height: mobile ? 350 : 590, width: double.infinity,
+    ));
+    return Container(color: ice, child: FrameContainer(paddingTop: 48, paddingBottom: 48,
+      child: mobile ? Column(children: [content, const SizedBox(height: 38), picture])
+        : Row(children: [Expanded(flex: 9, child: content), const SizedBox(width: 50), Expanded(flex: 8, child: picture)])));
+  }
+}
+
+class _Science extends StatefulWidget {
+  const _Science();
+  @override
+  State<_Science> createState() => _ScienceState();
+}
+class _ScienceState extends State<_Science> {
+  int stage = 0;
+  final titles = const [
+    'BRCA1–BARD1 supports DNA repair',
+    'BBIT20 disrupts the BRCA1–BARD1 complex',
+    'Targeting cancer survival mechanisms',
+    'Restoring therapeutic sensitivity',
+  ];
+  final descriptions = const [
+    'The BRCA1–BARD1 complex contributes to DNA repair and helps cells resist genomic stress.',
+    'BBIT20 binds to BRCA1, altering its secondary structure and disrupting the BRCA1–BARD1 interaction, leading to impaired DNA repair.',
+    'Beyond DNA repair, BBIT20 also affects interconnected pathways involved in tumour survival and treatment resistance, including metabolism, drug efflux and tumour cell plasticity.',
+    'BBIT20 enhances cancer-cell sensitivity to anticancer therapies, supporting its potential in hard-to-treat cancers.',
+  ];
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    final progress = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (int i = 0; i < titles.length; i++)
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: InkWell(
+          onTap: () => setState(() => stage = i),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(color: stage == i ? ice : Colors.white,
+              border: Border.all(color: stage == i ? cyan : const Color(0xFFE5EBF1)),
+              borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [Text('${i+1}'.padLeft(2, '0'), style: bodyStyle(14, color: cyan, weight: FontWeight.w700)),
+              const SizedBox(width: 15), Expanded(child: Text(titles[i], style: bodyStyle(16, color: navy, weight: FontWeight.w600)))]),
+          ),
+        )),
+    ]);
+    final visual = Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: ice, borderRadius: BorderRadius.circular(18)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Image.asset('assets/brand/science_stage_${stage + 1}.png', height: mobile ? 190 : 300, width: double.infinity, fit: BoxFit.contain),
+        const SizedBox(height: 14),
+        Text(titles[stage], style: displayStyle(27)), const SizedBox(height: 12),
+        Text(descriptions[stage], style: bodyStyle(16)),
+        const SizedBox(height: 22),
+        OutlinedButton.icon(onPressed: () => setState(() => stage = (stage + 1) % 4),
+          label: Text('${stage == 3 ? 'Back to first' : 'Next stage'}    ${stage+1} / 4'), icon: const Icon(Icons.arrow_forward),
+          iconAlignment: IconAlignment.end),
+      ]),
+    );
+    return FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionHeading('Science and technology', 'Disrupting DNA repair to expose cancer vulnerabilities'),
+      mobile ? visual
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: progress), const SizedBox(width: 28), Expanded(child: visual)]),
+      const SizedBox(height: 34),
+      Wrap(spacing: 14, runSpacing: 14, children: ['First-in-class small molecule', 'Proprietary technology', 'Overcoming therapeutic resistance']
+        .map((x) => Chip(label: Text(x, style: bodyStyle(13, color: navy)), backgroundColor: ice)).toList()),
+    ]));
+  }
+}
+
+class _Pipeline extends StatelessWidget {
+  const _Pipeline();
+  static const stages = [
+    ('Established', 'Discovery & Mechanism', 'Identification of BBIT20 and characterisation of its BRCA1–BARD1-disrupting mechanism.'),
+    ('Demonstrated', 'Preclinical Proof-of-Concept', 'Antitumour activity and therapeutic sensitisation demonstrated.'),
+    ('Next development priorities', 'Developability & IND-enabling', 'Formulation, CMC, pharmacokinetics and safety studies.'),
+    ('Future milestone', 'Phase I', 'First-in-human clinical evaluation.'),
+  ];
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 800;
+    return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionHeading('Pipeline', 'Advancing BBIT20 towards clinical development'),
+      Wrap(spacing: 14, runSpacing: 14, children: stages.asMap().entries.map((e) {
+        final i = e.key, value = e.value;
+        return Container(width: mobile ? double.infinity : 280, constraints: const BoxConstraints(minHeight: 210),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFE4EAF1))),
+          padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Icon(i == 3 ? Icons.circle_outlined : Icons.check_circle,
+              size: 20, color: i == 3 ? cyan : navy), const SizedBox(width: 8),
+              Expanded(child: Text(value.$1.toUpperCase(), style: bodyStyle(10, color: cyan, weight: FontWeight.w700)))]),
+            const SizedBox(height: 20), Text(value.$2, style: bodyStyle(21, color: navy, weight: FontWeight.w700)),
+            const SizedBox(height: 10), Text(value.$3, style: bodyStyle(14)),
+          ]));
+      }).toList()),
+      const SizedBox(height: 74), const _TherapeuticAreas(),
+    ])));
+  }
+}
+
+class _TherapeuticAreas extends StatefulWidget {
+  const _TherapeuticAreas();
+  @override
+  State<_TherapeuticAreas> createState() => _TherapeuticAreasState();
+}
+class _TherapeuticAreasState extends State<_TherapeuticAreas> {
+  int selected = 0;
+  final titles = const ['Ovarian Cancer', 'Triple-Negative Breast Cancer', 'Pancreatic Cancer', 'Advanced Prostate Cancer'];
+  final texts = const [
+    'Activity across different BRCA backgrounds and resistant preclinical models, including patient-derived organoids and xenografts. Therapeutic sensitisation to platinum-based chemotherapy, taxanes and PARP inhibitors.',
+    'Preclinical evidence of BRCA1–BARD1 disruption, impaired DNA repair and enhanced responses to selected DNA-damaging treatments.',
+    'Published evidence of antitumour activity, including in patient-derived organoids and xenografts, modulation of invasion-associated mechanisms and enhanced therapeutic responses to olaparib and gemcitabine.',
+    'Research ongoing',
+  ];
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    final tabs = Column(children: List.generate(4, (i) => Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: selected == i ? cyan : const Color(0xFFD5E1E8), width: selected == i ? 2 : 1))),
+      child: ListTile(onTap: () => setState(() => selected = i),
+        leading: Text('${i+1}'.padLeft(2, '0'), style: bodyStyle(12, color: cyan)),
+        title: Text(titles[i], style: bodyStyle(16, color: navy, weight: selected == i ? FontWeight.w700 : FontWeight.w500)),
+        trailing: const Icon(Icons.north_east, size: 17, color: cyan)),
+    )));
+    final detail = Padding(padding: const EdgeInsets.all(24), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(titles[selected], style: displayStyle(mobile ? 27 : 33)), const SizedBox(height: 16),
+      Text(texts[selected], style: bodyStyle(16)), const SizedBox(height: 20),
+      if (selected != 3) ...[const Eyebrow('Supporting publications'), const SizedBox(height: 10)],
+      if (selected == 0) ...[
+        InkWell(onTap: () => openExternal('https://doi.org/10.1111/bph.15506'), child: Text('Raimundo et al. — British Journal of Pharmacology  ↗', style: bodyStyle(14, color: navy))),
+        Text('2021', style: bodyStyle(12)), const SizedBox(height: 10),
+        InkWell(onTap: () => openExternal('https://doi.org/10.1186/s12943-026-02847-8'), child: Text('Matos et al. — Molecular Cancer  ↗', style: bodyStyle(14, color: navy))),
+        Text('2026', style: bodyStyle(12)),
+      ] else if (selected == 1) ...[
+        InkWell(onTap: () => openExternal('https://doi.org/10.1111/bph.15506'), child: Text('Raimundo et al. — British Journal of Pharmacology  ↗', style: bodyStyle(14, color: navy))),
+        Text('2021', style: bodyStyle(12)),
+      ] else if (selected == 2) ...[
+        InkWell(onTap: () => openExternal('https://doi.org/10.1186/s13046-025-03389-5'), child: Text('Calheiros et al. — Journal of Experimental & Clinical Cancer Research  ↗', style: bodyStyle(14, color: navy))),
+        Text('2025', style: bodyStyle(12)),
+      ],
+    ]));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Eyebrow('Therapeutic areas'), const SizedBox(height: 22),
+      mobile ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          detail,
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            IconButton(tooltip: 'Previous therapeutic area', onPressed: () => setState(() => selected = (selected + 3) % 4), icon: const Icon(Icons.arrow_back, color: navy)),
+            Text('${selected + 1} / 4', style: bodyStyle(14, color: cyan, weight: FontWeight.w600)),
+            IconButton(tooltip: 'Next therapeutic area', onPressed: () => setState(() => selected = (selected + 1) % 4), icon: const Icon(Icons.arrow_forward, color: navy)),
+          ]),
+        ])
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tabs), const SizedBox(width: 42), Expanded(flex: 2, child: detail)]),
+    ]);
+  }
+}
+
+class _Story extends StatelessWidget {
+  const _Story();
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    final copy = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionHeading('Our story', 'A discovery with roots in Mozambique'),
+      Text('Founded in 2023 as a University of Porto spin-off, BEAT Therapeutics emerged from a shared ambition to translate cancer research into new therapeutic opportunities.', style: bodyStyle(17)),
+      const SizedBox(height: 22),
+      Text('Our scientific journey is connected to Tabernaemontana elegans, a plant found in Mozambique and a natural source of dregamine, a monoterpene indole alkaloid.', style: bodyStyle(17)),
+      const SizedBox(height: 22),
+      Text('Dregamine provided the chemical foundation for the development of BBIT20, a semisynthetic derivative that is now being investigated for its ability to interfere with cancer-cell DNA repair.', style: bodyStyle(17)),
+      const SizedBox(height: 22),
+      Text('Today, BEAT Therapeutics brings together scientific, pharmaceutical and clinical expertise to advance this research towards the development of new treatment strategies for hard-to-treat cancers.', style: bodyStyle(17)),
+    ]);
+    final officialPlant = ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(
+      'assets/brand/our_story_plant.jpg', width: double.infinity, height: mobile ? 350 : 480,
+      fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(
+        height: mobile ? 350 : 480, color: ice, alignment: Alignment.center,
+        child: Text('Approved Tabernaemontana elegans photograph\nExport from Figma (Our story)',
+          textAlign: TextAlign.center, style: bodyStyle(14)),
+      ),
+    ));
+    return FrameContainer(child: mobile
+      ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, const SizedBox(height: 28), officialPlant])
+      : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: copy), const SizedBox(width: 36), Expanded(child: officialPlant)]));
+  }
+}
+
+class _Team extends StatelessWidget {
+  const _Team();
+  static const members = [
+    (
+      'Ana Catarina Matos', 'Chief Operating Officer (COO)', 'assets/photos/ana.png',
+      'PhD in Molecular and Cellular Biotechnology from the University of Porto, with a strong background in biochemistry, pharmacology and cancer research. Combines scientific expertise with experience in translational research, biotechnology innovation, project management and business development.',
+      'https://www.linkedin.com/in/ana-catarina-matos-772a73198/', 'https://orcid.org/0000-0002-5330-1005', 'mailto:catarina.matos@beattherapeutics.com'
+    ),
+    (
+      'Lucília Saraiva', 'Co-founder & Chief Scientific Officer (CSO)', 'assets/photos/lucilia.png',
+      'Associate Professor with Habilitation at the Faculty of Pharmacy of the University of Porto and an expert in drug discovery and cancer pharmacology. Her expertise has led to the development of 3 candidate therapeutics, 6 patents and over 150 scientific articles.',
+      'https://www.linkedin.com/in/luc%C3%ADlia-saraiva-765127284/', 'https://orcid.org/0000-0002-9531-4939', 'mailto:lucilia.saraiva@beattherapeutics.com'
+    ),
+    (
+      'Hugo Prazeres', 'Co-founder & Chief Business Development Officer (CBDO)', 'assets/photos/hugo.png',
+      'PhD in Biomedicine, MBA, entrepreneur. Deep scientific background in cancer. Over 8 years of experience as head of a precision medicine testing lab at a reference oncology hospital, and over 15 years transitioning innovation to industry.',
+      'https://www.linkedin.com/in/hugo-prazeres-890b5830/', 'https://orcid.org/0000-0002-5504-6642', 'mailto:hugo.prazeres@beattherapeutics.com'
+    ),
+    (
+      'Ângela Carvalho', 'Co-founder & Non-executive Director', 'assets/photos/angela.png',
+      'Biotech entrepreneur with a background in cancer precision medicine and a PhD in Biomedical Engineering. With over 5 years of diverse management experience, Carvalho also holds expertise in tech transfer and supporting early-stage start-ups. Committed to translating scientific innovations into impactful solutions that improve patient outcomes.',
+      'https://www.linkedin.com/in/angela-carvalho-phd/', 'https://orcid.org/0000-0002-4837-6539', 'mailto:angela.carvalho@beattherapeutics.com'
+    ),
+    (
+      'Maria-José Umbelino', 'Co-founder & Chemistry Officer', 'assets/photos/majose.png',
+      'Full Professor of Medicinal and Organic Chemistry at the Faculty of Pharmacy, University of Lisbon. Large experience in the discovery of anticancer plant-derived compounds, through isolation and molecular derivatisation. Has authored more than 200 scientific articles and book chapters.',
+      'https://www.linkedin.com/in/maria-jos%C3%A9-u-81494237/', 'https://orcid.org/0000-0002-8742-1486', 'mailto:mjuferreira@beattherapeutics.com'
+    ),
+    (
+      'Lúcio Lara Santos', 'Co-founder & Clinical Officer', 'assets/photos/lucio.png',
+      'Surgical Oncologist. Head of the Surgical Oncology Department and the Experimental Pathology and Therapeutics research group at IPO-Porto. Conducts translational oncology research and is responsible for 2 preclinical and clinical research projects.',
+      'https://www.linkedin.com/in/lucio-lara-santos-aaba7517/', 'https://orcid.org/0000-0002-0521-5655', 'mailto:lucio.santos@beattherapeutics.com'
+    ),
+  ];
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionHeading('Team', 'The people advancing BBIT20'),
+      Wrap(spacing: 17, runSpacing: 17, children: members.map((m) => Container(
+        width: mobile ? double.infinity : 382, padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          CircleAvatar(radius: 43, backgroundColor: const Color(0xFFE8F0F5), backgroundImage: m.$3.isNotEmpty ? AssetImage(m.$3) : null,
+            child: m.$3.isEmpty ? const Icon(Icons.person_outline, size: 34, color: slate) : null),
+          const SizedBox(width: 18), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(m.$1, style: bodyStyle(18, color: navy, weight: FontWeight.w700)), const SizedBox(height: 6),
+            Text(m.$2, style: bodyStyle(13)),
+          ])),
+        ]),
+        const SizedBox(height: 14),
+        if (!mobile) Text(m.$4, style: bodyStyle(13)),
+        if (mobile) TextButton(onPressed: () => showDialog<void>(context: context, builder: (context) => AlertDialog(title: Text(m.$1), content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(m.$2, style: bodyStyle(14, color: navy)), const SizedBox(height: 12), Text(m.$4, style: bodyStyle(15))])), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))])), child: const Text('More  +')),
+        const SizedBox(height: 8),
+        Wrap(spacing: 4, children: [
+          IconButton(tooltip: 'LinkedIn — ${m.$1}', onPressed: () => openExternal(m.$5), icon: const Text('in', style: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.bold))),
+          IconButton(tooltip: 'ORCID — ${m.$1}', onPressed: () => openExternal(m.$6), icon: const Text('iD', style: TextStyle(color: Color(0xFF668B17), fontSize: 18, fontWeight: FontWeight.bold))),
+          IconButton(tooltip: 'Email — ${m.$1}', onPressed: () => openExternal(m.$7), icon: const Icon(Icons.mail_outline, color: navy)),
+        ]),
+        ]),
+      )).toList()),
+    ])));
+  }
+}
+
+class _Partners extends StatelessWidget {
+  const _Partners();
+  static const awards = [
+    '00_portugal_ventures.png', '01_womentecheu.png', '02_gilead_genese.jpg',
+    '03_bluepharma_innovation_award.png', '04_eit_health_innostars.png',
+    '05_startup_ole.png', '06_bip_acceleration.png', '07_ready2scale.jpg',
+    '08_ui_can.png', '09_iup25k.png', '10_innov_id.jpg',
+    '11_premio_jovem_empreendedor.jpg', '12_prr.png', '13_born_from_knowledge.png',
+    '14_os_melhores_as_maiores.png', '15_eit_health_european.png',
+  ];
+  static const network = [
+    '16_ffup.png', '17_i3s.png', '18_fful.png', '19_uptec.png',
+    '20_u_porto_spin_off.png', '21_universidade_pedagogica_de_maputo.png',
+    '22_mog.png',
+  ];
+  Widget logoRail(List<String> items) => SizedBox(
+    height: 136,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: items.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 18),
+      itemBuilder: (context, i) => Container(
+        width: 180, padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE7EEF3))),
+        child: Image.asset('assets/partners/figma/${items[i]}', fit: BoxFit.contain),
+      ),
+    ),
+  );
+  @override
+  Widget build(BuildContext context) => FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const SectionHeading('Investment, Funding & Awards', 'Our funding and innovation ecosystem'),
+    logoRail(awards),
+    const SizedBox(height: 52),
+    const Eyebrow('Research & Innovation Network'),
+    const SizedBox(height: 24),
+    logoRail(network),
+  ]));
+}
+
+class NewsArtwork extends StatelessWidget {
+  const NewsArtwork({super.key, required this.article, this.height = 215, this.full = false});
+  final News article;
+  final double height;
+  final bool full;
+  @override
+  Widget build(BuildContext context) => Container(height: height, width: double.infinity, color: Colors.white,
+    child: Image.asset(full ? (article.articleImage ?? article.image) : article.image, fit: BoxFit.contain, errorBuilder: (context, error, stack) =>
+      Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Icon(Icons.image_outlined, color: slate, size: 28), const SizedBox(height: 8),
+        Text(article.title,
+          textAlign: TextAlign.center, style: bodyStyle(14, color: navy)),
+        Text('Image could not be loaded', style: bodyStyle(10)),
+      ])),
+    ));
+}
+
+class NewsCard extends StatelessWidget {
+  const NewsCard({super.key, required this.article, this.width = 360});
+  final News article;
+  final double width;
+  @override
+  Widget build(BuildContext context) => SizedBox(width: width, child: Card(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias, color: Colors.white, surfaceTintColor: Colors.white, elevation: 0,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFFE3EAF1))),
+    child: InkWell(onTap: () => Navigator.pushNamed(context, '/news/${article.id}'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        NewsArtwork(article: article, height: MediaQuery.sizeOf(context).width < 760 ? 180 : 225),
+        Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${article.category}   ·   ${article.date}', style: bodyStyle(11, color: cyan, weight: FontWeight.w700)),
+          const SizedBox(height: 15), Text(article.title, style: displayStyle(MediaQuery.sizeOf(context).width < 760 ? 24 : 27)),
+          const SizedBox(height: 12), Text(article.summary, style: bodyStyle(14)),
+          const SizedBox(height: 18), const Row(children: [Text('Read story', style: TextStyle(fontWeight: FontWeight.w700, color: navy)), SizedBox(width: 8), Icon(Icons.north_east, color: cyan, size: 17)]),
+        ])),
+      ]),
+    ),
+  ));
+}
+
+class NewsGrid extends StatelessWidget {
+  const NewsGrid({super.key, required this.news});
+  final List<News> news;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+    final columns = constraints.maxWidth >= 1000 ? 3 : (constraints.maxWidth >= 690 ? 2 : 1);
+    final width = (constraints.maxWidth - (columns - 1) * 22) / columns;
+    return Wrap(spacing: 22, runSpacing: 22, children: [for (final article in news) SizedBox(height: columns == 1 ? (width < 312 ? 580 : 520) : 550, child: NewsCard(article: article, width: width))]);
+  });
+}
+
+class _LatestNews extends StatefulWidget {
+  const _LatestNews({required this.news});
+  final List<News> news;
+  @override
+  State<_LatestNews> createState() => _LatestNewsState();
+}
+class _LatestNewsState extends State<_LatestNews> {
+  final controller = PageController();
+  int selected = 0;
+  @override
+  void dispose() { controller.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    return FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(child: const SectionHeading('Newsroom', 'Latest News from BEAT Therapeutics')),
+        if (!mobile) TextButton.icon(onPressed: () => Navigator.pushNamed(context, '/news'),
+          label: const Text('View all'), icon: const Icon(Icons.north_east)),
+      ]),
+      if (mobile) ...[
+        SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 580 : 520, child: PageView.builder(controller: controller,
+          onPageChanged: (i) => setState(() => selected = i),
+          itemCount: widget.news.length,
+          itemBuilder: (context, i) => NewsCard(article: widget.news[i], width: double.infinity))),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          IconButton(tooltip: 'Previous news', onPressed: () => controller.animateToPage(
+            (selected - 1 + widget.news.length) % widget.news.length, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut), icon: const Icon(Icons.chevron_left)),
+          Text('${(selected+1).toString().padLeft(2, '0')} / ${widget.news.length.toString().padLeft(2, '0')}', style: bodyStyle(14, color: cyan)),
+          IconButton(tooltip: 'Next news', onPressed: () => controller.animateToPage(
+            (selected + 1) % widget.news.length, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut), icon: const Icon(Icons.chevron_right)),
+        ]),
+        TextButton.icon(onPressed: () => Navigator.pushNamed(context, '/news'),
+          label: const Text('View all'), icon: const Icon(Icons.north_east)),
+      ] else NewsGrid(news: widget.news),
+    ]));
+  }
+}
+
+class _Contact extends StatefulWidget {
+  const _Contact();
+  @override
+  State<_Contact> createState() => _ContactState();
+}
+class _ContactState extends State<_Contact> {
+  final keyForm = GlobalKey<FormState>();
+  final name = TextEditingController(), email = TextEditingController(), organisation = TextEditingController(), message = TextEditingController();
+  bool consent = false, sending = false;
+  String feedback = '';
+  @override
+  void dispose() {
+    name.dispose(); email.dispose(); organisation.dispose(); message.dispose(); super.dispose();
+  }
+  Future<void> submit() async {
+    if (!(keyForm.currentState?.validate() ?? false) || !consent) {
+      setState(() => feedback = 'Please complete the required fields and accept the privacy notice.'); return;
+    }
+    setState(() { sending = true; feedback = ''; });
+    try {
+      final response = await http.post(Uri.base.resolve('/api/contact'), headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'name':name.text.trim(),'email':email.text.trim(),'organisation':organisation.text.trim(),
+          'message':message.text.trim(),'consent':consent,'website':''}));
+      if (!mounted) return;
+      setState(() => feedback = response.statusCode == 200 ?
+        'Thank you for contacting BEAT Therapeutics. Your message has been received, and our team will get back to you.' :
+        'The form is not available yet. Please email info@beattherapeutics.com.');
+      if (response.statusCode == 200) { keyForm.currentState?.reset(); name.clear(); email.clear(); organisation.clear(); message.clear(); setState(() => consent = false); }
+    } catch (_) { if (mounted) setState(() => feedback = 'Please contact us directly at info@beattherapeutics.com.'); }
+    if (mounted) setState(() => sending = false);
+  }
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    Widget field(String label, TextEditingController controller, {bool required = false, int lines = 1, TextInputType? keyboard}) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(controller: controller, maxLines: lines, keyboardType: keyboard,
+        validator: (s) { if (required && (s == null || s.trim().isEmpty)) return 'Required field'; if (keyboard == TextInputType.emailAddress && !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s ?? '')) return 'Enter a valid email address'; return null; },
+        decoration: InputDecoration(labelText: label, filled: true, fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)))),
+    );
+    final form = Form(key: keyForm, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      field('Name', name, required: true), field('Email', email, required: true, keyboard: TextInputType.emailAddress),
+      field('Organisation (optional)', organisation), field('Message', message, required: true, lines: 5),
+      CheckboxListTile(value: consent, onChanged: (v) => setState(() => consent = v ?? false), contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text('By sending this message you agree that BEAT Therapeutics may use your details to reply to you.', style: bodyStyle(13))),
+      TextButton(onPressed: () => Navigator.pushNamed(context, '/privacy'), child: const Text('Read our Privacy Policy')),
+      const SizedBox(height: 8), ActionPill(sending ? 'Sending...' : 'Send message', onTap: sending ? () {} : submit),
+      if (feedback.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(feedback, style: bodyStyle(13, color: navy))),
+    ]));
+    final copy = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionHeading('Contact', 'Let’s advance the next generation of cancer therapies'),
+      Text('We welcome discussions with investors, pharmaceutical companies and potential strategic partners interested in supporting the development of BBIT20.\n\nInterested in investment, collaboration or partnership opportunities? We’d love to hear from you.', style: bodyStyle(17)),
+    ]);
+    return Container(color: ice, child: FrameContainer(child: mobile ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, const SizedBox(height: 32), form]) :
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: copy), const SizedBox(width: 70), Expanded(child: form)])));
+  }
+}
+
+class _ContactDetails extends StatelessWidget {
+  const _ContactDetails();
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    final entries = <Widget>[
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Eyebrow('ADDRESS'), Text('Rua Alfredo Allen 455/461\n4200-135 Porto, Portugal', style: bodyStyle(14, color: navy))]),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Eyebrow('EMAIL'), InkWell(onTap: () => openExternal('mailto:info@beattherapeutics.com'), child: Text('info@beattherapeutics.com', style: bodyStyle(14, color: navy)))]),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Eyebrow('FOLLOW US'), InkWell(onTap: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'), child: Text('BEAT Therapeutics on LinkedIn ↗', style: bodyStyle(14, color: navy)))]),
+    ];
+    return FrameContainer(paddingTop: 30, paddingBottom: 30, child: mobile ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final entry in entries) Padding(padding: const EdgeInsets.only(bottom: 20), child: entry)]) : Row(crossAxisAlignment: CrossAxisAlignment.start, children: entries.map((e) => Expanded(child: e)).toList()));
+  }
+}
+
+class _PrrSection extends StatelessWidget {
+  const _PrrSection();
+  static String get _fichaPdfUrl => Uri.base.resolve('/assets/files/ficha_de_projeto.pdf').toString();
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 900;
+    final links = Column(
+      crossAxisAlignment: narrow ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextButton(
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: narrow ? Alignment.centerLeft : Alignment.centerRight),
+          onPressed: () => openExternal('https://recuperarportugal.gov.pt/'),
+          child: Text('Mais informação em recuperarportugal.gov.pt', style: bodyStyle(13, color: cyan)),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: narrow ? Alignment.centerLeft : Alignment.centerRight),
+          onPressed: () => openExternal(_fichaPdfUrl),
+          child: Text('Ficha de Projeto', style: bodyStyle(13, color: cyan, weight: FontWeight.w600)),
+        ),
+      ],
+    );
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 24 : 50, vertical: 20),
+      child: narrow
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
+              const SizedBox(height: 12),
+              links,
+            ])
+          : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
+              links,
+            ]),
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({this.onContact});
+  final VoidCallback? onContact;
+  @override
+  Widget build(BuildContext context) => Container(color: navy, padding: const EdgeInsets.symmetric(vertical: 34), child: FrameContainer(paddingTop: 2, paddingBottom: 2,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Image.asset('assets/brand/logo_figma.png', width: 160, height: 65, fit: BoxFit.contain),
+      const SizedBox(height: 16),
+      Text('BEAT Therapeutics · A University of Porto spin-off', style: bodyStyle(13, color: Colors.white)),
+      Text('Turning cancer’s instability against it.', style: bodyStyle(13, color: Colors.white70)),
+      const SizedBox(height: 12),
+      Wrap(spacing: 18, children: [
+        TextButton(onPressed: onContact ?? () => Navigator.pushNamed(context, '/?section=contact'), child: const Text('Contact', style: TextStyle(color: Colors.white))),
+        TextButton(onPressed: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'), child: const Text('LinkedIn', style: TextStyle(color: Colors.white))),
+        TextButton(onPressed: () => Navigator.pushNamed(context, '/privacy'), child: const Text('Privacy Policy', style: TextStyle(color: Colors.white))),
+      ]),
+      Text('© 2026 BEAT Therapeutics. All rights reserved.', style: bodyStyle(12, color: Colors.white70)),
+    ])));
+}
+
+class NewsArchive extends StatelessWidget {
+  const NewsArchive({super.key, required this.news});
+  final List<News> news;
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: Image.asset('assets/brand/logo_figma.png', width: 160, height: 56, fit: BoxFit.contain),
+    leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pushNamed(context, '/'))),
+    body: SingleChildScrollView(child: Column(children: [
+      FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SectionHeading('Newsroom', 'Latest News'),
+        NewsGrid(news: news),
+      ])),
+    ])));
+}
+
+class NewsArticle extends StatelessWidget {
+  const NewsArticle({super.key, required this.article});
+  final News article;
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    return Scaffold(appBar: AppBar(automaticallyImplyLeading: false, backgroundColor: Colors.white, title: InkWell(onTap: () => Navigator.pushNamed(context, '/'), child: Image.asset('assets/brand/logo_figma.png', width: 160, height: 56, fit: BoxFit.contain)), actions: [TextButton.icon(onPressed: () => Navigator.pushNamed(context, '/news'), icon: const Icon(Icons.arrow_back, size: 15), label: const Text('All news')), const SizedBox(width: 24)]),
+      body: SingleChildScrollView(child: Column(children: [FrameContainer(child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Eyebrow('${article.category} · ${article.articleDate ?? article.date}'), const SizedBox(height: 16),
+        Text(article.headline, style: displayStyle(mobile ? 38 : 58)), const SizedBox(height: 24),
+        Text.rich(TextSpan(style: bodyStyle(mobile ? 16 : 20, color: const Color(0xFF505F7C)), children: [
+          if (article.standfirst.contains('Molecular Cancer')) ...[TextSpan(text: article.standfirst.split('Molecular Cancer').first), const TextSpan(text: 'Molecular Cancer', style: TextStyle(fontStyle: FontStyle.italic)), TextSpan(text: article.standfirst.split('Molecular Cancer').last)] else TextSpan(text: article.standfirst),
+        ])),
+        const SizedBox(height: 38), NewsArtwork(article: article, full: true, height: article.articleImage != null ? (mobile ? 428 : 750) : (mobile ? 205 : 330)),
+        const SizedBox(height: 40),
+        for (int i = 0; i < article.body.length; i++) ...[
+          if (i == 1 && article.findings.isNotEmpty) ...[
+            Text(article.findingsHeading ?? '', style: bodyStyle(mobile ? 15 : 18, weight: FontWeight.w600)),
+            const SizedBox(height: 16),
+            for (final finding in article.findings) Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('•  ', style: bodyStyle(mobile ? 15 : 18)), Expanded(child: Text(finding, style: bodyStyle(mobile ? 15 : 18)))])),
+            const SizedBox(height: 16),
+          ],
+          Padding(padding: const EdgeInsets.only(bottom: 20), child: Text(article.body[i], style: bodyStyle(mobile ? 15 : 18))),
+        ],
+        if (article.id != 'ena-2026') ...[
+          const SizedBox(height: 20),
+          for (final link in article.links) TextButton(onPressed: () => openExternal(link['url'] ?? ''), child: Text('${link['label']}  ↗', style: bodyStyle(15, color: navy, weight: FontWeight.w600))),
+        ] else if (article.links.isNotEmpty) ...[
+          const SizedBox(height: 25), const Eyebrow('Presented research'),
+          const SizedBox(height: 15),
+          for (final link in article.links)
+            Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(color: ice, borderRadius: BorderRadius.circular(8)),
+              child: InkWell(onTap: () => openExternal(link['url'] ?? ''), child: Row(children: [Expanded(child: Text(link['label'] ?? 'Read more', style: bodyStyle(15, color: navy))),
+                const Icon(Icons.north_east, color: cyan)]))),
+        ],
+      ]))])));
+  }
+}
+
+class PrivacyPage extends StatelessWidget {
+  const PrivacyPage({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Privacy Policy')),
+    body: SingleChildScrollView(child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionHeading('Legal', 'Privacy Policy — review required before publication'),
+      Text('This page is an editorial placeholder. BEAT Therapeutics must approve a complete GDPR-compliant privacy policy covering the legal basis, data controller, recipients, retention, data subject rights, contact details and cookie/analytics practices before the site is made public.', style: bodyStyle(17)),
+      const SizedBox(height: 18),
+      Text('The contact form currently collects name, email address, optional organisation, message and confirmation that the privacy notice was acknowledged. It sends this information to a configured email service after successful submission.', style: bodyStyle(16)),
+      const SizedBox(height: 18),
+      TextButton(onPressed: () => openExternal('mailto:info@beattherapeutics.com'), child: const Text('Contact BEAT Therapeutics')),
+    ]))));
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "molecular-cancer-2026",
+    "category": "PUBLICATION",
+    "date": "30 NOV 2026",
+    "articleDate": "30 NOVEMBER 2026",
+    "title": "BBIT20 restores treatment sensitivity in resistant ovarian cancer models",
+    "summary": "New findings published in Molecular Cancer (Impact Factor: 42.2) highlight BBIT20’s ability to overcome therapeutic resistance.",
+    "headline": "BBIT20 restores treatment sensitivity in resistant ovarian cancer models",
+    "standfirst": "New research published in Molecular Cancer (Impact Factor: 42.2) reveals how BBIT20, BEAT’s first-in-class BRCA1–BARD1 disruptor, overcomes multiple mechanisms of therapeutic resistance.",
+    "image": "assets/news/molecular_cancer_header.png",
+    "articleImage": "assets/news/molecular_cancer_full.png",
+    "body": [
+      "By targeting the BRCA1–BARD1 interaction, BBIT20 triggers a coordinated cascade of alterations affecting DNA repair, transcriptional regulation, mitochondrial function, drug efflux and tumour cell invasiveness.",
+      "These findings represent an important milestone in the development of BBIT20 and reinforce its potential as a differentiated therapeutic strategy for hard-to-treat cancers."
+    ],
+    "findingsHeading": "Key findings across advanced preclinical models, including multidrug-resistant and patient-derived tumours:",
+    "findings": [
+      "Antitumour activity irrespective of BRCA mutational status.",
+      "Enhanced sensitivity to chemotherapy and PARP inhibitors, with up to a 20-fold increase in drug sensitivity in resistant tumours.",
+      "65% tumour growth inhibition in combination with olaparib, compared with 16% with olaparib alone in a multidrug resistant in vivo model.",
+      "Approximately 75% reduction in malignant ascites in a patient-derived xenograft.",
+      "Favourable in vivo tolerability under the conditions evaluated."
+    ],
+    "links": [
+      {
+        "label": "Read the full publication",
+        "url": "https://doi.org/10.1186/s12943-026-02847-8"
+      }
+    ]
+  },
+  {
+    "id": "ena-2026",
+    "category": "CONFERENCES",
+    "date": "20 NOV 2026",
+    "title": "BEAT Therapeutics at ENA 2026",
+    "summary": "New BBIT20 findings in ovarian and pancreatic cancer shared at the international ENA symposium.",
+    "headline": "BEAT Therapeutics presents advances in cancer research at ENA 2026",
+    "standfirst": "Two presentations highlighted new research on BBIT20 in ovarian and pancreatic cancer at the EORTC–NCI–AACR Symposium in Barcelona.",
+    "image": "assets/news/ena_2026_official.jpg",
+    "body": [
+      "BEAT Therapeutics participated in the 38th EORTC–NCI–AACR Symposium on Molecular Targets and Cancer Therapeutics, held in Barcelona from 18–20 November 2026.",
+      "Ana Catarina Matos delivered an oral presentation on the potential of BBIT20 to overcome multidrug resistance in ovarian cancer. Inês Mota presented a poster investigating BBIT20 in combination with anti-PD-1 therapy in pancreatic cancer."
+    ],
+    "links": [
+      {
+        "label": "Oral presentation — Ana Catarina Matos: published abstract",
+        "url": "https://www.ejcancer.com/article/S0959-8049(26)01242-6/abstract"
+      },
+      {
+        "label": "Poster presentation — Inês Mota: published abstract",
+        "url": "https://www.ejcancer.com/article/S0959-8049(26)01508-X/abstract"
+      }
+    ],
+    "articleDate": "20 NOVEMBER 2026"
+  },
+  {
+    "id": "school-of-startups-2026",
+    "category": "COMPANY",
+    "date": "30 SEP 2026",
+    "title": "BEAT selected for UPTEC School of Startups",
+    "summary": "One of 18 projects selected from 70 applications for UPTEC’s 2026 entrepreneurship programme.",
+    "headline": "BEAT Therapeutics selected for UPTEC School of Startups",
+    "standfirst": "BEAT joins 18 projects selected from 70 applications for UPTEC’s School of Startups: Entrepreneurs 2026 cohort.",
+    "image": "assets/news/school_of_startups_official.jpg",
+    "body": [
+      "BEAT Therapeutics was selected to participate in UPTEC’s School of Startups: Entrepreneurs 2026 programme, joining a cohort of 18 projects chosen from 70 applications.",
+      "Through practical workshops, mentoring and exchanges with the entrepreneurial ecosystem, the programme supports business development, go-to-market planning, pitching and investment readiness."
+    ],
+    "links": [
+      {
+        "label": "Explore the UPTEC programme",
+        "url": "https://uptec.up.pt/en/startup-support/programs/school-of-startups-empreendedores-2026"
+      }
+    ],
+    "articleDate": "30 SEPTEMBER 2026"
+  }
+]
