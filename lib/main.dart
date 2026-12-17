@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 const navy = Color(0xFF13244A);
 const cyan = Color(0xFF00C3ED);
-const slate = Color(0xFF65728B);
+const slate = Color(0xFF4F5F7E);
 const ice = Color(0xFFF4F8FB);
 
 Future<void> main() async {
@@ -78,8 +78,8 @@ class BeatApp extends StatelessWidget {
   );
 }
 
-TextStyle displayStyle(double size, {Color color = navy}) =>
-  GoogleFonts.newsreader(fontSize: size, fontWeight: FontWeight.w300, color: color, height: 1.07);
+TextStyle displayStyle(double size, {Color color = navy, double? letterSpacing}) =>
+  GoogleFonts.newsreader(fontSize: size, fontWeight: FontWeight.w600, color: color, height: 1.1, letterSpacing: letterSpacing ?? (size > 50 ? -1.0 : 0));
 TextStyle bodyStyle(double size, {Color color = slate, FontWeight weight = FontWeight.w400}) =>
   GoogleFonts.figtree(fontSize: size, fontWeight: weight, color: color, height: 1.55);
 
@@ -126,18 +126,17 @@ class ActionPill extends StatelessWidget {
   final VoidCallback onTap;
   final bool filled;
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
+  Widget build(BuildContext context) => OutlinedButton(
     onPressed: onTap,
-    iconAlignment: IconAlignment.end,
-    icon: const Icon(Icons.north_east, size: 16),
-    label: Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(text)),
     style: OutlinedButton.styleFrom(
       backgroundColor: filled ? navy : Colors.transparent,
       foregroundColor: filled ? Colors.white : navy,
       side: const BorderSide(color: navy),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      textStyle: GoogleFonts.figtree(fontWeight: FontWeight.w600),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+      textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600),
     ),
+    child: Text(text),
   );
 }
 
@@ -200,7 +199,7 @@ class _NavigationState extends State<_Navigation> {
           InkWell(onTap: () => widget.go(0), child: Image.asset('assets/brand/logo_figma.png', height: 54, width: 142, fit: BoxFit.contain)),
           const Spacer(),
           if (!mobile) ...items.map((e) => Padding(padding: const EdgeInsets.only(left: 16),
-            child: e.$2 == 7 ? FilledButton(onPressed: () => widget.go(e.$2), style: FilledButton.styleFrom(backgroundColor: navy, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16)), child: Text(e.$1, style: bodyStyle(14, color: Colors.white, weight: FontWeight.w600))) : TextButton(onPressed: () => widget.go(e.$2), child: Text(e.$1, style: bodyStyle(14, color: navy))))),
+            child: e.$2 == 7 ? FilledButton(onPressed: () => widget.go(e.$2), style: FilledButton.styleFrom(backgroundColor: navy, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))), child: Text(e.$1, style: bodyStyle(14, color: Colors.white, weight: FontWeight.w600))) : TextButton(onPressed: () => widget.go(e.$2), child: Text(e.$1, style: bodyStyle(14, color: navy))))),
           if (mobile) IconButton(onPressed: () => setState(() => expanded = !expanded),
             icon: Icon(expanded ? Icons.close : Icons.menu, color: navy), tooltip: 'Open menu'),
         ]),
@@ -220,12 +219,12 @@ class _Hero extends StatelessWidget {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
       const Eyebrow('First-in-class cancer therapeutics'), const SizedBox(height: 25),
-      Text.rich(TextSpan(style: displayStyle(mobile ? 46 : 77), children: [
+      Text.rich(TextSpan(style: displayStyle(mobile ? 44 : 72, letterSpacing: -1.08), children: [
         const TextSpan(text: "Turning cancer's\ninstability\n"),
-        TextSpan(text: "against it", style: TextStyle(color: cyan)),
+        TextSpan(text: "against it", style: const TextStyle(color: Color(0xFF0095B6))),
       ])),
       const SizedBox(height: 22),
-      Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(16)),
+      Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(mobile ? 16 : 20)),
       const SizedBox(height: 28),
       Wrap(spacing: 12, runSpacing: 12, children: [
         ActionPill('Get in touch', onTap: () => go(7)),
