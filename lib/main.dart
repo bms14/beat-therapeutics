@@ -231,13 +231,34 @@ class _Hero extends StatelessWidget {
         ActionPill('Explore the science', onTap: () => go(1), filled: false),
       ]),
     ]);
-    final picture = ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.asset(
-      'assets/brand/hero_figma.png', fit: BoxFit.cover,
-      height: mobile ? 350 : 590, width: double.infinity,
-    ));
-    return Container(color: ice, child: FrameContainer(paddingTop: 48, paddingBottom: 48,
-      child: mobile ? Column(children: [content, const SizedBox(height: 38), picture])
-        : Row(children: [Expanded(flex: 9, child: content), const SizedBox(width: 50), Expanded(flex: 8, child: picture)])));
+    if (mobile) {
+      return Container(color: ice, child: FrameContainer(paddingTop: 48, paddingBottom: 48,
+        child: Column(children: [
+          content,
+          const SizedBox(height: 38),
+          ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, height: 320, width: double.infinity)),
+        ])));
+    }
+    return Container(color: ice, child: LayoutBuilder(builder: (context, constraints) {
+      final w = constraints.maxWidth;
+      final imageLeft = w * 0.50;
+      return SizedBox(height: 680, child: Stack(children: [
+        // Image bleeds to right edge
+        Positioned(left: imageLeft, top: 0, bottom: 0, right: 0,
+          child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: Alignment.centerLeft)),
+        // Left fade over image
+        Positioned(left: imageLeft - 120, top: 0, bottom: 0, width: 160,
+          child: Container(decoration: BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.centerRight, end: Alignment.centerLeft,
+            colors: [ice.withValues(alpha: 0), ice])))),
+        // Content on the left inside the constrained frame
+        Positioned.fill(child: FrameContainer(paddingTop: 72, paddingBottom: 72,
+          child: Row(children: [
+            Expanded(flex: 9, child: content),
+            const Expanded(flex: 8, child: SizedBox()),
+          ]))),
+      ]));
+    }));
   }
 }
 
