@@ -220,7 +220,10 @@ class _Hero extends StatelessWidget {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
       const Eyebrow('First-in-class cancer therapeutics'), const SizedBox(height: 25),
-      Text('Turning cancer’s instability against it', style: displayStyle(mobile ? 46 : 77)),
+      Text.rich(TextSpan(style: displayStyle(mobile ? 46 : 77), children: [
+        const TextSpan(text: "Turning cancer’s\ninstability\n"),
+        TextSpan(text: "against it", style: TextStyle(color: cyan)),
+      ])),
       const SizedBox(height: 22),
       Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(16)),
       const SizedBox(height: 28),
