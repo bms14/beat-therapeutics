@@ -221,7 +221,7 @@ class _Hero extends StatelessWidget {
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
       const Eyebrow('First-in-class cancer therapeutics'), const SizedBox(height: 25),
       Text.rich(TextSpan(style: displayStyle(mobile ? 46 : 77), children: [
-        const TextSpan(text: "Turning cancer’s\ninstability\n"),
+        const TextSpan(text: "Turning cancer's\ninstability\n"),
         TextSpan(text: "against it", style: TextStyle(color: cyan)),
       ])),
       const SizedBox(height: 22),
@@ -264,40 +264,91 @@ class _ScienceState extends State<_Science> {
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
+
+    // Left side: large image with selected description below
+    final visual = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Image.asset(
+          'assets/brand/science_stage_${stage + 1}.png',
+          height: mobile ? 220 : 380,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        ),
+      ),
+      const SizedBox(height: 20),
+      Text(titles[stage], style: displayStyle(mobile ? 22 : 26)),
+      const SizedBox(height: 10),
+      Text(descriptions[stage], style: bodyStyle(15)),
+    ]);
+
+    // Right side: numbered list — simple, no bordered boxes
     final progress = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (int i = 0; i < titles.length; i++)
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: InkWell(
+        InkWell(
           onTap: () => setState(() => stage = i),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: stage == i ? ice : Colors.white,
-              border: Border.all(color: stage == i ? cyan : const Color(0xFFE5EBF1)),
-              borderRadius: BorderRadius.circular(12)),
-            child: Row(children: [Text('${i+1}'.padLeft(2, '0'), style: bodyStyle(14, color: cyan, weight: FontWeight.w700)),
-              const SizedBox(width: 15), Expanded(child: Text(titles[i], style: bodyStyle(16, color: navy, weight: FontWeight.w600)))]),
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${i + 1}'.padLeft(2, '0'), style: bodyStyle(13, color: cyan, weight: FontWeight.w700)),
+              const SizedBox(width: 16),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(titles[i], style: bodyStyle(15, color: stage == i ? navy : slate,
+                    weight: stage == i ? FontWeight.w700 : FontWeight.w500)),
+                if (stage == i) ...[
+                  const SizedBox(height: 6),
+                  Text(descriptions[i], style: bodyStyle(13)),
+                ],
+              ])),
+            ]),
           ),
-        )),
+        ),
     ]);
-    final visual = Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: ice, borderRadius: BorderRadius.circular(18)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Image.asset('assets/brand/science_stage_${stage + 1}.png', height: mobile ? 190 : 300, width: double.infinity, fit: BoxFit.contain),
-        const SizedBox(height: 14),
-        Text(titles[stage], style: displayStyle(27)), const SizedBox(height: 12),
-        Text(descriptions[stage], style: bodyStyle(16)),
-        const SizedBox(height: 22),
-        OutlinedButton.icon(onPressed: () => setState(() => stage = (stage + 1) % 4),
-          label: Text('${stage == 3 ? 'Back to first' : 'Next stage'}    ${stage+1} / 4'), icon: const Icon(Icons.arrow_forward),
-          iconAlignment: IconAlignment.end),
-      ]),
-    );
+
     return FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading('Science and technology', 'Disrupting DNA repair to expose cancer vulnerabilities'),
-      mobile ? visual
-        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: progress), const SizedBox(width: 28), Expanded(child: visual)]),
-      const SizedBox(height: 34),
-      Wrap(spacing: 14, runSpacing: 14, children: ['First-in-class small molecule', 'Proprietary technology', 'Overcoming therapeutic resistance']
-        .map((x) => Chip(label: Text(x, style: bodyStyle(13, color: navy)), backgroundColor: ice)).toList()),
+      mobile
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [visual, const SizedBox(height: 28), progress])
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(flex: 10, child: visual),
+            const SizedBox(width: 48),
+            Expanded(flex: 9, child: progress),
+          ]),
+      const SizedBox(height: 56),
+      // Three pillars with icons
+      LayoutBuilder(builder: (context, c) {
+        final cols = c.maxWidth < 600 ? 1 : 3;
+        final pillars = <(String, String, String)>[
+          ('assets/brand/pillar_01.png', 'First-in-class small molecule', 'A novel approach targeting the BRCA1–BARD1 interaction.'),
+          ('assets/brand/pillar_02.png', 'Proprietary technology', ''),
+          ('assets/brand/pillar_03.png', 'Overcoming therapeutic resistance', ''),
+        ];
+        return Wrap(
+          spacing: 24,
+          runSpacing: 24,
+          children: pillars.map((p) => SizedBox(
+            width: cols == 1 ? double.infinity : (c.maxWidth - 48) / 3,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Container(
+                width: 120, height: 120,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: ice),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Image.asset(p.$1, fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 48, color: cyan)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(p.$2, style: bodyStyle(15, color: navy, weight: FontWeight.w600), textAlign: TextAlign.center),
+              if (p.$3.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(p.$3, style: bodyStyle(13), textAlign: TextAlign.center),
+              ],
+            ]),
+          )).toList(),
+        );
+      }),
     ]));
   }
 }
@@ -310,26 +361,89 @@ class _Pipeline extends StatelessWidget {
     ('Next development priorities', 'Developability & IND-enabling', 'Formulation, CMC, pharmacokinetics and safety studies.'),
     ('Future milestone', 'Phase I', 'First-in-human clinical evaluation.'),
   ];
+
+  // filled = stages 0 & 1 (Established/Demonstrated); outlined = stages 2 & 3
+  static bool _isFilled(int i) => i < 2;
+
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 800;
     return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading('Pipeline', 'Advancing BBIT20 towards clinical development'),
-      Wrap(spacing: 14, runSpacing: 14, children: stages.asMap().entries.map((e) {
-        final i = e.key, value = e.value;
-        return Container(width: mobile ? double.infinity : 280, constraints: const BoxConstraints(minHeight: 210),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE4EAF1))),
-          padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Icon(i == 3 ? Icons.circle_outlined : Icons.check_circle,
-              size: 20, color: i == 3 ? cyan : navy), const SizedBox(width: 8),
-              Expanded(child: Text(value.$1.toUpperCase(), style: bodyStyle(10, color: cyan, weight: FontWeight.w700)))]),
-            const SizedBox(height: 20), Text(value.$2, style: bodyStyle(21, color: navy, weight: FontWeight.w700)),
-            const SizedBox(height: 10), Text(value.$3, style: bodyStyle(14)),
-          ]));
-      }).toList()),
+      mobile
+        // Mobile: stacked cards with dot + line on left
+        ? Column(children: stages.asMap().entries.map((e) {
+            final i = e.key; final value = e.value;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Column(children: [
+                  _PipelineDot(filled: _isFilled(i)),
+                  if (i < stages.length - 1) Container(width: 2, height: 80, color: const Color(0xFFCED8E3)),
+                ]),
+                const SizedBox(width: 20),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(value.$1.toUpperCase(), style: bodyStyle(10, color: _isFilled(i) ? slate : cyan, weight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  Text(value.$2, style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
+                  const SizedBox(height: 8),
+                  Text(value.$3, style: bodyStyle(14)),
+                ])),
+              ]),
+            );
+          }).toList())
+        // Desktop: horizontal dot timeline
+        : _PipelineTimeline(stages: stages),
       const SizedBox(height: 74), const _TherapeuticAreas(),
     ])));
+  }
+}
+
+class _PipelineDot extends StatelessWidget {
+  const _PipelineDot({required this.filled});
+  final bool filled;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 20, height: 20,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: filled ? navy : Colors.transparent,
+      border: Border.all(color: filled ? navy : cyan, width: 2),
+    ),
+  );
+}
+
+class _PipelineTimeline extends StatelessWidget {
+  const _PipelineTimeline({required this.stages});
+  final List<(String, String, String)> stages;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(stages.length, (i) {
+        final value = stages[i];
+        final filled = i < 2;
+        return Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // Marker row: dot + line (except last has no line)
+          Row(children: [
+            _PipelineDot(filled: filled),
+            if (i < stages.length - 1)
+              Expanded(child: Container(height: 2, color: const Color(0xFFCED8E3))),
+          ]),
+          const SizedBox(height: 20),
+          Text(value.$1.toUpperCase(),
+            style: bodyStyle(10, color: filled ? slate : cyan, weight: FontWeight.w700)),
+          const SizedBox(height: 16),
+          Text(value.$2, style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: Text(value.$3, style: bodyStyle(14)),
+          ),
+        ]));
+      }),
+    );
   }
 }
 
@@ -516,11 +630,12 @@ class _Partners extends StatelessWidget {
   );
   @override
   Widget build(BuildContext context) => FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    const SectionHeading('Investment, Funding & Awards', 'Our funding and innovation ecosystem'),
+    Text('Investment, Funding & Awards', style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
+    const SizedBox(height: 28),
     logoRail(awards),
     const SizedBox(height: 52),
-    const Eyebrow('Research & Innovation Network'),
-    const SizedBox(height: 24),
+    Text('Research & Innovation Network', style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
+    const SizedBox(height: 28),
     logoRail(network),
   ]));
 }
@@ -623,55 +738,138 @@ class _Contact extends StatefulWidget {
 class _ContactState extends State<_Contact> {
   final keyForm = GlobalKey<FormState>();
   final name = TextEditingController(), email = TextEditingController(), organisation = TextEditingController(), message = TextEditingController();
-  bool consent = false, sending = false;
+  bool sending = false;
   String feedback = '';
   @override
   void dispose() {
     name.dispose(); email.dispose(); organisation.dispose(); message.dispose(); super.dispose();
   }
   Future<void> submit() async {
-    if (!(keyForm.currentState?.validate() ?? false) || !consent) {
-      setState(() => feedback = 'Please complete the required fields and accept the privacy notice.'); return;
+    if (!(keyForm.currentState?.validate() ?? false)) {
+      setState(() => feedback = 'Please complete the required fields.'); return;
     }
     setState(() { sending = true; feedback = ''; });
     try {
       final response = await http.post(Uri.base.resolve('/api/contact'), headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'name':name.text.trim(),'email':email.text.trim(),'organisation':organisation.text.trim(),
-          'message':message.text.trim(),'consent':consent,'website':''}));
+          'message':message.text.trim(),'consent':true,'website':''}));
       if (!mounted) return;
       setState(() => feedback = response.statusCode == 200 ?
         'Thank you for contacting BEAT Therapeutics. Your message has been received, and our team will get back to you.' :
         'The form is not available yet. Please email info@beattherapeutics.com.');
-      if (response.statusCode == 200) { keyForm.currentState?.reset(); name.clear(); email.clear(); organisation.clear(); message.clear(); setState(() => consent = false); }
+      if (response.statusCode == 200) { keyForm.currentState?.reset(); name.clear(); email.clear(); organisation.clear(); message.clear(); }
     } catch (_) { if (mounted) setState(() => feedback = 'Please contact us directly at info@beattherapeutics.com.'); }
     if (mounted) setState(() => sending = false);
   }
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
-    Widget field(String label, TextEditingController controller, {bool required = false, int lines = 1, TextInputType? keyboard}) => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextFormField(controller: controller, maxLines: lines, keyboardType: keyboard,
-        validator: (s) { if (required && (s == null || s.trim().isEmpty)) return 'Required field'; if (keyboard == TextInputType.emailAddress && !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s ?? '')) return 'Enter a valid email address'; return null; },
-        decoration: InputDecoration(labelText: label, filled: true, fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)))),
+    Widget field(String label, String placeholder, TextEditingController ctrl,
+        {bool required = false, int lines = 1, TextInputType? keyboard}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label.toUpperCase(), style: GoogleFonts.figtree(
+              fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: slate)),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: ctrl, maxLines: lines, keyboardType: keyboard,
+            validator: (s) {
+              if (required && (s == null || s.trim().isEmpty)) return 'Required field';
+              if (keyboard == TextInputType.emailAddress &&
+                  !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s ?? ''))
+                return 'Enter a valid email address';
+              return null;
+            },
+            decoration: InputDecoration(
+              hintText: placeholder,
+              hintStyle: bodyStyle(14, color: const Color(0xFFADB8C9)),
+              filled: true, fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Color(0xFFCDD5DF))),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: cyan)),
+              errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Colors.redAccent)),
+              focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Colors.redAccent)),
+            ),
+          ),
+        ]),
+      );
+
+    final form = Container(
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Form(key: keyForm, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        field('Name', 'Your name', name, required: true),
+        field('Email', 'you@company.com', email, required: true, keyboard: TextInputType.emailAddress),
+        field('Organisation (optional)', 'Your organisation', organisation),
+        field('Message', 'How can we help?', message, required: true, lines: 5),
+        const SizedBox(height: 4),
+        RichText(text: TextSpan(style: bodyStyle(13), children: [
+          const TextSpan(text: 'By sending this message you agree that BEAT Therapeutics may use your details to reply to you. See our '),
+          WidgetSpan(child: GestureDetector(
+            onTap: () => Navigator.pushNamed(context, '/privacy'),
+            child: Text('Privacy Policy', style: bodyStyle(13, color: navy, weight: FontWeight.w600)),
+          )),
+          const TextSpan(text: '.'),
+        ])),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: sending ? null : submit,
+            style: FilledButton.styleFrom(
+              backgroundColor: navy,
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              textStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            child: Text(sending ? 'Sending...' : 'Send message'),
+          ),
+        ),
+        if (feedback.isNotEmpty) Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Text(feedback, style: bodyStyle(13,
+              color: feedback.contains('Thank you') ? const Color(0xFF2E7D32) : navy)),
+        ),
+      ])),
     );
-    final form = Form(key: keyForm, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      field('Name', name, required: true), field('Email', email, required: true, keyboard: TextInputType.emailAddress),
-      field('Organisation (optional)', organisation), field('Message', message, required: true, lines: 5),
-      CheckboxListTile(value: consent, onChanged: (v) => setState(() => consent = v ?? false), contentPadding: EdgeInsets.zero,
-        controlAffinity: ListTileControlAffinity.leading,
-        title: Text('By sending this message you agree that BEAT Therapeutics may use your details to reply to you.', style: bodyStyle(13))),
-      TextButton(onPressed: () => Navigator.pushNamed(context, '/privacy'), child: const Text('Read our Privacy Policy')),
-      const SizedBox(height: 8), ActionPill(sending ? 'Sending...' : 'Send message', onTap: sending ? () {} : submit),
-      if (feedback.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(feedback, style: bodyStyle(13, color: navy))),
-    ]));
+
     final copy = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SectionHeading('Contact', 'Let’s advance the next generation of cancer therapies'),
-      Text('We welcome discussions with investors, pharmaceutical companies and potential strategic partners interested in supporting the development of BBIT20.\n\nInterested in investment, collaboration or partnership opportunities? We’d love to hear from you.', style: bodyStyle(17)),
+      Eyebrow('Contact'),
+      const SizedBox(height: 18),
+      Text("Let's advance the next generation of cancer therapies",
+          style: displayStyle(mobile ? 37 : 51, color: Colors.white)),
+      const SizedBox(height: 28),
+      Text('We welcome discussions with investors, pharmaceutical companies and potential strategic partners interested in supporting the development of BBIT20.',
+          style: bodyStyle(17, color: const Color(0xFFBDCAD9))),
+      const SizedBox(height: 20),
+      Text("Interested in investment, collaboration or partnership opportunities? We'd love to hear from you.",
+          style: bodyStyle(17, color: const Color(0xFFBDCAD9))),
     ]);
-    return Container(color: ice, child: FrameContainer(child: mobile ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, const SizedBox(height: 32), form]) :
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: copy), const SizedBox(width: 70), Expanded(child: form)])));
+
+    return Container(
+      color: navy,
+      child: FrameContainer(
+        child: mobile
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, const SizedBox(height: 40), form])
+          : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: copy),
+              const SizedBox(width: 70),
+              Expanded(child: form),
+            ]),
+      ),
+    );
   }
 }
 
@@ -733,20 +931,62 @@ class _Footer extends StatelessWidget {
   const _Footer({this.onContact});
   final VoidCallback? onContact;
   @override
-  Widget build(BuildContext context) => Container(color: navy, padding: const EdgeInsets.symmetric(vertical: 34), child: FrameContainer(paddingTop: 2, paddingBottom: 2,
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Image.asset('assets/brand/logo_figma.png', width: 160, height: 65, fit: BoxFit.contain),
-      const SizedBox(height: 16),
-      Text('BEAT Therapeutics · A University of Porto spin-off', style: bodyStyle(13, color: Colors.white)),
-      Text('Turning cancer’s instability against it.', style: bodyStyle(13, color: Colors.white70)),
-      const SizedBox(height: 12),
-      Wrap(spacing: 18, children: [
-        TextButton(onPressed: onContact ?? () => Navigator.pushNamed(context, '/?section=contact'), child: const Text('Contact', style: TextStyle(color: Colors.white))),
-        TextButton(onPressed: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'), child: const Text('LinkedIn', style: TextStyle(color: Colors.white))),
-        TextButton(onPressed: () => Navigator.pushNamed(context, '/privacy'), child: const Text('Privacy Policy', style: TextStyle(color: Colors.white))),
-      ]),
-      Text('© 2026 BEAT Therapeutics. All rights reserved.', style: bodyStyle(12, color: Colors.white70)),
-    ])));
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    final rightCol = Column(
+      crossAxisAlignment: mobile ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      children: [
+        Text('BEAT Therapeutics · A University of Porto spin-off', style: bodyStyle(13, color: navy)),
+        const SizedBox(height: 4),
+        Text("Turning cancer's instability against it.", style: bodyStyle(13, color: slate)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 4,
+          alignment: mobile ? WrapAlignment.start : WrapAlignment.end,
+          children: [
+            TextButton(
+              onPressed: onContact ?? () => Navigator.pushNamed(context, '/?section=contact'),
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), minimumSize: Size.zero),
+              child: Text('Contact', style: bodyStyle(13, color: navy, weight: FontWeight.w500)),
+            ),
+            Text('·', style: bodyStyle(13, color: slate)),
+            TextButton(
+              onPressed: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'),
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), minimumSize: Size.zero),
+              child: Text('LinkedIn', style: bodyStyle(13, color: navy, weight: FontWeight.w500)),
+            ),
+            Text('·', style: bodyStyle(13, color: slate)),
+            TextButton(
+              onPressed: () => Navigator.pushNamed(context, '/privacy'),
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), minimumSize: Size.zero),
+              child: Text('Privacy Policy', style: bodyStyle(13, color: navy, weight: FontWeight.w500)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text('© 2026 BEAT Therapeutics. All rights reserved.', style: bodyStyle(12, color: slate)),
+      ],
+    );
+
+    return Container(
+      color: ice,
+      child: FrameContainer(
+        paddingTop: 40,
+        paddingBottom: 40,
+        child: mobile
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Image.asset('assets/brand/logo_figma.png', width: 140, height: 56, fit: BoxFit.contain),
+              const SizedBox(height: 20),
+              rightCol,
+            ])
+          : Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Image.asset('assets/brand/logo_figma.png', width: 160, height: 64, fit: BoxFit.contain),
+              const Spacer(),
+              rightCol,
+            ]),
+      ),
+    );
+  }
 }
 
 class NewsArchive extends StatelessWidget {
