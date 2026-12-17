@@ -78,8 +78,8 @@ class BeatApp extends StatelessWidget {
   );
 }
 
-TextStyle displayStyle(double size, {Color color = navy, double? letterSpacing}) =>
-  GoogleFonts.newsreader(fontSize: size, fontWeight: FontWeight.w600, color: color, height: 1.1, letterSpacing: letterSpacing ?? (size > 50 ? -1.0 : 0));
+TextStyle displayStyle(double size, {Color color = navy, double? letterSpacing, FontWeight weight = FontWeight.w300}) =>
+  GoogleFonts.newsreader(fontSize: size, fontWeight: weight, color: color, height: 1.1, letterSpacing: letterSpacing ?? (size > 50 ? -0.5 : 0));
 TextStyle bodyStyle(double size, {Color color = slate, FontWeight weight = FontWeight.w400}) =>
   GoogleFonts.figtree(fontSize: size, fontWeight: weight, color: color, height: 1.55);
 
@@ -114,7 +114,7 @@ class SectionHeading extends StatelessWidget {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Eyebrow(eyebrow), const SizedBox(height: 18),
-      Text(title, style: displayStyle(mobile ? 37 : 51)),
+      Text(title, style: displayStyle(mobile ? 34 : 48, letterSpacing: -0.48)),
       const SizedBox(height: 32),
     ]);
   }
@@ -219,7 +219,7 @@ class _Hero extends StatelessWidget {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
       const Eyebrow('First-in-class cancer therapeutics'), const SizedBox(height: 25),
-      Text.rich(TextSpan(style: displayStyle(mobile ? 44 : 72, letterSpacing: -1.08), children: [
+      Text.rich(TextSpan(style: displayStyle(mobile ? 44 : 72, letterSpacing: -1.08, weight: FontWeight.w600), children: [
         const TextSpan(text: "Turning cancer's\ninstability\n"),
         TextSpan(text: "against it", style: const TextStyle(color: Color(0xFF0095B6))),
       ])),
@@ -287,54 +287,51 @@ class _ScienceState extends State<_Science> {
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
 
-    // Left side: large image with selected description below
-    final visual = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: Image.asset(
-          'assets/brand/science_stage_${stage + 1}.png',
-          height: mobile ? 220 : 380,
-          width: double.infinity,
-          fit: BoxFit.cover,
-        ),
+    // Left side: image only (no duplicate title/description below)
+    final visual = ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Image.asset(
+        'assets/brand/science_stage_${stage + 1}.png',
+        height: mobile ? 220 : 384,
+        width: double.infinity,
+        fit: BoxFit.cover,
       ),
-      const SizedBox(height: 20),
-      Text(titles[stage], style: displayStyle(mobile ? 22 : 26)),
-      const SizedBox(height: 10),
-      Text(descriptions[stage], style: bodyStyle(15)),
-    ]);
+    );
 
-    // Right side: numbered list — simple, no bordered boxes
+    // Right side: numbered list per Figma spec
     final progress = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (int i = 0; i < titles.length; i++)
         InkWell(
           onTap: () => setState(() => stage = i),
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${i + 1}'.padLeft(2, '0'), style: bodyStyle(13, color: cyan, weight: FontWeight.w700)),
-              const SizedBox(width: 16),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(titles[i], style: bodyStyle(15, color: stage == i ? navy : slate,
-                    weight: stage == i ? FontWeight.w700 : FontWeight.w500)),
-                if (stage == i) ...[
-                  const SizedBox(height: 6),
-                  Text(descriptions[i], style: bodyStyle(13)),
-                ],
-              ])),
-            ]),
-          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(width: 50, child: Text('${i + 1}'.padLeft(2, '0'),
+                    style: bodyStyle(15, color: const Color(0xFF0095B6), weight: FontWeight.w600))),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(titles[i], style: bodyStyle(19, color: navy, weight: FontWeight.w600)),
+                  if (i == stage) ...[
+                    const SizedBox(height: 6),
+                    Text(descriptions[i], style: bodyStyle(14)),
+                  ],
+                ])),
+              ]),
+            ),
+            // Separator: 3px cyan for active, 1px light blue for inactive
+            Container(height: i == stage ? 3 : 1,
+              color: i == stage ? const Color(0xFF0095B6) : const Color(0xFFD1E3ED)),
+          ]),
         ),
     ]);
 
-    return FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Container(color: Colors.white, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [  // science-start
       const SectionHeading('Science and technology', 'Disrupting DNA repair to expose cancer vulnerabilities'),
       mobile
         ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [visual, const SizedBox(height: 28), progress])
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 10, child: visual),
-            const SizedBox(width: 48),
+            const SizedBox(width: 96),
             Expanded(flex: 9, child: progress),
           ]),
       const SizedBox(height: 56),
@@ -371,7 +368,7 @@ class _ScienceState extends State<_Science> {
           )).toList(),
         );
       }),
-    ]));
+    ]))); // science-end
   }
 }
 
