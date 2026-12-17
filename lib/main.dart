@@ -243,13 +243,13 @@ class _Hero extends StatelessWidget {
       final w = constraints.maxWidth;
       // Image starts at ~42% — behind the text — and bleeds to the right edge.
       // A wide gradient fades it out on the left so it appears from under the text.
-      final imageLeft = w * 0.42;
+      final imageLeft = w * 0.30;
       return SizedBox(height: 680, child: Stack(children: [
         // Image behind everything, bleeds to right edge
         Positioned(left: imageLeft, top: 0, bottom: 0, right: 0,
-          child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: Alignment.centerLeft)),
+          child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: Alignment.center)),
         // Wide gradient fades the left portion of the image into the background
-        Positioned(left: imageLeft, top: 0, bottom: 0, width: w * 0.22,
+        Positioned(left: imageLeft, top: 0, bottom: 0, width: w * 0.28,
           child: Container(decoration: BoxDecoration(gradient: LinearGradient(
             begin: Alignment.centerRight, end: Alignment.centerLeft,
             colors: [ice.withValues(alpha: 0), ice])))),
