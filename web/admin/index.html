@@ -4,7 +4,79 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BEAT Therapeutics — CMS</title>
+  <script>window.CMS_MANUAL_INIT = true;</script>
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 </head>
-<body></body>
+<body>
+<script>
+CMS.init({
+  config: {
+    backend: {
+      name: 'github',
+      repo: 'bms14/beat-therapeutics',
+      branch: 'staging',
+      auth_endpoint: '/api/oauth',
+    },
+    media_folder: 'assets/news',
+    public_folder: 'assets/news',
+    collections: [
+      {
+        name: 'news',
+        label: 'Notícias',
+        files: [
+          {
+            name: 'articles',
+            label: 'Artigos',
+            file: 'assets/content/news.json',
+            fields: [
+              {
+                name: 'articles',
+                label: 'Lista de artigos',
+                widget: 'list',
+                collapsed: false,
+                fields: [
+                  { name: 'id', label: 'ID (slug)', widget: 'string', hint: 'Ex: molecular-cancer-2026 (sem espaços, sem acentos)' },
+                  { name: 'category', label: 'Categoria', widget: 'string', hint: 'Ex: New publication, Event, Award' },
+                  { name: 'date', label: 'Data curta', widget: 'string', hint: 'Ex: Nov 2026' },
+                  { name: 'articleDate', label: 'Data completa', widget: 'string', hint: 'Ex: 12 November 2026', required: false },
+                  { name: 'title', label: 'Título curto (card)', widget: 'string' },
+                  { name: 'summary', label: 'Resumo (card)', widget: 'text' },
+                  { name: 'headline', label: 'Título do artigo', widget: 'string' },
+                  { name: 'standfirst', label: 'Introdução', widget: 'text' },
+                  { name: 'image', label: 'Imagem do card', widget: 'image' },
+                  { name: 'articleImage', label: 'Imagem do artigo (opcional)', widget: 'image', required: false },
+                  {
+                    name: 'body',
+                    label: 'Parágrafos do artigo',
+                    widget: 'list',
+                    field: { name: 'paragraph', label: 'Parágrafo', widget: 'text' },
+                  },
+                  { name: 'findingsHeading', label: 'Título dos resultados (opcional)', widget: 'string', required: false },
+                  {
+                    name: 'findings',
+                    label: 'Resultados (bullets)',
+                    widget: 'list',
+                    required: false,
+                    field: { name: 'item', label: 'Item', widget: 'text' },
+                  },
+                  {
+                    name: 'links',
+                    label: 'Links',
+                    widget: 'list',
+                    fields: [
+                      { name: 'label', label: 'Texto do link', widget: 'string' },
+                      { name: 'url', label: 'URL', widget: 'string' },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+});
+</script>
+</body>
 </html>
