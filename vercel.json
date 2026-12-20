@@ -7,13 +7,13 @@
     "api/contact.js": { "maxDuration": 10 },
     "api/oauth/index.js": { "maxDuration": 10 },
     "api/oauth/callback.js": { "maxDuration": 10 },
-    "api/admin-config.js": { "maxDuration": 10 }
+    "api/admin-config.js": { "maxDuration": 10 },
+    "api/admin.js": { "maxDuration": 10 }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/admin/config.yml", "destination": "/api/admin-config" },
-    { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/(.*)", "destination": "/admin/$1" },
+    { "source": "/admin", "destination": "/api/admin" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
