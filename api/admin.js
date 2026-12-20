@@ -10,14 +10,6 @@ export default function handler(req, res) {
 </head>
 <body>
 <script>window.CMS_MANUAL_INIT = true;</script>
-<style>
-  /* Hide the default preview pane — our content is JSON, not Markdown */
-  [class*="PreviewPaneFrame"],
-  [class*="PreviewPaneContainer"],
-  [class*="PreviewPane"] { display: none !important; }
-  /* Make the editor take full width */
-  [class*="EditorContainer"] [class*="ControlPaneContainer"] { width: 100% !important; max-width: 900px !important; margin: 0 auto !important; }
-</style>
 <script src="https://unpkg.com/netlify-cms@^2.10.192/dist/netlify-cms.js"></script>
 <script>
 CMS.init({
