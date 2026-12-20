@@ -13,7 +13,8 @@ const ice = Color(0xFFF4F8FB);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final data = jsonDecode(await rootBundle.loadString('assets/content/news.json')) as List;
+  final json = jsonDecode(await rootBundle.loadString('assets/content/news.json')) as Map<String, dynamic>;
+  final data = json['articles'] as List;
   final news = data.map((e) => News.fromJson(e as Map<String, dynamic>)).toList();
   runApp(BeatApp(news: news));
 }

@@ -3,9 +3,15 @@
   "buildCommand": "bash scripts/build_vercel.sh",
   "outputDirectory": "build/web",
   "installCommand": "echo 'Flutter SDK installed by scripts/build_vercel.sh'",
-  "functions": { "api/contact.js": { "maxDuration": 10 } },
+  "functions": {
+    "api/contact.js": { "maxDuration": 10 },
+    "api/oauth/index.js": { "maxDuration": 10 },
+    "api/oauth/callback.js": { "maxDuration": 10 }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/(.*)", "destination": "/admin/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
