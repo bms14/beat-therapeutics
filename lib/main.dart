@@ -31,15 +31,20 @@ class News {
   final List<String> body;
   final List<Map<String, String>> links;
   factory News.fromJson(Map<String, dynamic> j) => News(
-    id: j['id'] as String, category: j['category'] as String,
-    date: j['date'] as String, title: j['title'] as String,
-    summary: j['summary'] as String, headline: j['headline'] as String,
-    standfirst: j['standfirst'] as String, image: j['image'] as String,
-    articleImage: j['articleImage'] as String?, articleDate: j['articleDate'] as String?,
+    id: j['id'] as String? ?? '',
+    category: j['category'] as String? ?? '',
+    date: j['date'] as String? ?? '',
+    title: j['title'] as String? ?? '',
+    summary: j['summary'] as String? ?? '',
+    headline: j['headline'] as String? ?? '',
+    standfirst: j['standfirst'] as String? ?? '',
+    image: j['image'] as String? ?? '',
+    articleImage: j['articleImage'] as String?,
+    articleDate: j['articleDate'] as String?,
     findingsHeading: j['findingsHeading'] as String?,
     findings: (j['findings'] as List? ?? const []).cast<String>(),
-    body: (j['body'] as List).cast<String>(),
-    links: (j['links'] as List).map((e) => Map<String, String>.from(e as Map)).toList(),
+    body: (j['body'] as List? ?? const []).cast<String>(),
+    links: (j['links'] as List? ?? const []).map((e) => Map<String, String>.from(e as Map)).toList(),
   );
 }
 
