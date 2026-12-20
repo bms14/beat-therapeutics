@@ -44,6 +44,7 @@ CMS.init({
           name: 'articles',
           label: 'Lista de artigos',
           widget: 'list',
+          hint: 'Arraste os artigos pelos ícones = para reordenar. Os 3 primeiros aparecem na secção "Latest News" da homepage. Todos aparecem na página /news.',
           fields: [
             { name: 'id', label: 'ID', widget: 'string' },
             { name: 'category', label: 'Categoria', widget: 'string' },
