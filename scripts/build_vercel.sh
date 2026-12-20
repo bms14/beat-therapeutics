@@ -15,5 +15,5 @@ flutter config --enable-web
 flutter create --platforms web --project-name beat_therapeutics_website .
 flutter pub get
 flutter build web --release --base-href /
-# Copy custom web subdirectories not included by flutter build web
-cp -r web/admin build/web/admin
+# NOTE: do NOT copy web/admin — it's served by api/admin.js (serverless function)
+# otherwise the static file takes priority over the rewrite rule.
