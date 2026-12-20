@@ -9,6 +9,7 @@ export default function handler(req, res) {
   <title>BEAT Therapeutics — CMS</title>
 </head>
 <body>
+<script>window.CMS_MANUAL_INIT = true;</script>
 <script src="https://unpkg.com/netlify-cms@^2.10.192/dist/netlify-cms.js"></script>
 <script>
 CMS.init({
