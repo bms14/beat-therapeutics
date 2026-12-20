@@ -1,5 +1,4 @@
-const CONFIG_YAML = `
-backend:
+const CONFIG_YAML = `backend:
   name: github
   repo: bms14/beat-therapeutics
   branch: staging
@@ -41,12 +40,13 @@ collections:
                 fields:
                   - { name: label, widget: string }
                   - { name: url, widget: string }
-`.trim();
+`;
 
 export default function handler(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
   res.send(`<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -54,23 +54,45 @@ export default function handler(req, res) {
 </head>
 <body>
 <script>
-// Intercept config.yml fetch before CMS loads — bypasses all Vercel routing issues
-(function() {
-  var _fetch = window.fetch;
-  window.fetch = function(url) {
-    var u = typeof url === 'string' ? url : (url && url.url) || '';
-    if (u.indexOf('config.yml') !== -1) {
-      var yaml = ${JSON.stringify(CONFIG_YAML)};
-      return Promise.resolve(new Response(yaml, {
-        status: 200,
-        headers: { 'Content-Type': 'text/yaml; charset=utf-8' }
-      }));
-    }
-    return _fetch.apply(this, arguments);
-  };
-})();
+  window.CMS_MANUAL_INIT = true;
 </script>
 <script src="https://unpkg.com/netlify-cms@^2.10.192/dist/netlify-cms.js"></script>
+<script>
+(function() {
+  var yaml = ${JSON.stringify(CONFIG_YAML)};
+
+  function parseConfig() {
+    // jsyaml is exposed globally by netlify-cms bundle
+    if (typeof jsyaml === 'undefined') {
+      return window.CMS && window.CMS.default
+        ? null
+        : null;
+    }
+    return jsyaml.load(yaml);
+  }
+
+  function init() {
+    if (!window.CMS) {
+      setTimeout(init, 50);
+      return;
+    }
+    var config;
+    try {
+      config = parseConfig();
+    } catch (e) {
+      document.body.innerHTML = '<pre style="padding:20px;color:red">Config parse error: ' + e.message + '</pre>';
+      return;
+    }
+    if (!config) {
+      setTimeout(init, 50);
+      return;
+    }
+    window.CMS.init({ config: config });
+  }
+
+  init();
+})();
+</script>
 </body>
 </html>`);
 }
