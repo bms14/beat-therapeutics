@@ -14,4 +14,6 @@ flutter config --enable-web
 # Generate missing standard Flutter platform metadata only; preserves lib/.
 flutter create --platforms web --project-name beat_therapeutics_website .
 flutter pub get
-flutter build web --release --base-href / 
+flutter build web --release --base-href /
+# Copy custom web subdirectories not included by flutter build web
+cp -r web/admin build/web/admin
