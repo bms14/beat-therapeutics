@@ -130,26 +130,30 @@ class SectionHeading extends StatelessWidget {
 }
 
 class ActionPill extends StatelessWidget {
-  const ActionPill(this.text, {super.key, required this.onTap, this.filled = true});
+  const ActionPill(this.text, {super.key, required this.onTap, this.filled = true, this.fullWidth = false});
   final String text;
   final VoidCallback onTap;
   final bool filled;
+  final bool fullWidth;
   @override
-  Widget build(BuildContext context) => OutlinedButton(
-    onPressed: onTap,
-    style: OutlinedButton.styleFrom(
-      backgroundColor: filled ? navy : Colors.transparent,
-      foregroundColor: filled ? Colors.white : navy,
-      side: filled ? BorderSide.none : const BorderSide(color: navy),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      visualDensity: VisualDensity.compact,
-      textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, height: 20/15),
-    ),
-    child: Text(text),
-  );
+  Widget build(BuildContext context) {
+    final btn = OutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: filled ? navy : Colors.transparent,
+        foregroundColor: filled ? Colors.white : navy,
+        side: filled ? BorderSide.none : const BorderSide(color: navy),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, height: 20/15),
+      ),
+      child: Text(text),
+    );
+    return fullWidth ? SizedBox(width: double.infinity, child: btn) : btn;
+  }
 }
 
 class HomePage extends StatefulWidget {
@@ -229,28 +233,71 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
+
+    if (mobile) {
+      // Mobile per Figma: title wraps naturally, body 20px, full-width stacked buttons,
+      // image absolute below with top/bottom fades.
+      return Container(color: ice, child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Eyebrow('First-in-class cancer therapeutics'),
+          const SizedBox(height: 28),
+          Text.rich(TextSpan(
+            style: GoogleFonts.newsreader(fontSize: 40, fontWeight: FontWeight.w500, color: navy, height: 46/40, letterSpacing: -0.6),
+            children: const [
+              TextSpan(text: "Turning cancer’s instability "),
+              TextSpan(text: "against it", style: TextStyle(color: Color(0xFF0095B6))),
+            ],
+          )),
+          const SizedBox(height: 28),
+          Text(
+            'BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.',
+            style: bodyStyle(20).copyWith(height: 32/20),
+          ),
+          const SizedBox(height: 28),
+          ActionPill('Get in touch', onTap: () => go(7), fullWidth: true),
+          const SizedBox(height: 12),
+          ActionPill('Explore the science', onTap: () => go(1), filled: false, fullWidth: true),
+          const SizedBox(height: 40),
+          Stack(children: [
+            SizedBox(
+              height: 420,
+              width: double.infinity,
+              child: ClipRect(child: OverflowBox(
+                maxWidth: MediaQuery.sizeOf(context).width * 1.9,
+                child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover),
+              )),
+            ),
+            // Top fade
+            Positioned(top: 0, left: 0, right: 0, height: 170,
+              child: Container(decoration: BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [ice, ice.withValues(alpha: 0)])))),
+            // Bottom fade
+            Positioned(bottom: 0, left: 0, right: 0, height: 90,
+              child: Container(decoration: BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Colors.white.withValues(alpha: 0), Colors.white])))),
+          ]),
+        ]),
+      ));
+    }
+
+    // Desktop
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
       const Eyebrow('First-in-class cancer therapeutics'), const SizedBox(height: 25),
-      Text.rich(TextSpan(style: displayStyle(mobile ? 44 : 72, letterSpacing: -1.08, weight: FontWeight.w600), children: [
-        const TextSpan(text: "Turning cancer's\ninstability\n"),
+      Text.rich(TextSpan(style: displayStyle(72, letterSpacing: -1.08, weight: FontWeight.w600), children: [
+        const TextSpan(text: "Turning cancer’s\ninstability\n"),
         TextSpan(text: "against it", style: const TextStyle(color: Color(0xFF0095B6))),
       ])),
       const SizedBox(height: 22),
-      Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(mobile ? 16 : 20)),
+      Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(20)),
       const SizedBox(height: 28),
       Wrap(spacing: 12, runSpacing: 12, children: [
         ActionPill('Get in touch', onTap: () => go(7)),
         ActionPill('Explore the science', onTap: () => go(1), filled: false),
       ]),
     ]);
-    if (mobile) {
-      return Container(color: ice, child: FrameContainer(paddingTop: 48, paddingBottom: 48,
-        child: Column(children: [
-          content,
-          const SizedBox(height: 38),
-          ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, height: 320, width: double.infinity)),
-        ])));
-    }
     return Container(color: ice, child: LayoutBuilder(builder: (context, constraints) {
       final w = constraints.maxWidth;
       // Image starts at ~42% — behind the text — and bleeds to the right edge.
