@@ -753,7 +753,7 @@ class _LatestNewsState extends State<_LatestNews> {
         ]),
         TextButton.icon(onPressed: () => Navigator.pushNamed(context, '/news'),
           label: const Text('View all'), icon: const Icon(Icons.north_east)),
-      ] else NewsGrid(news: widget.news),
+      ] else NewsGrid(news: widget.news.take(3).toList()),
     ]));
   }
 }
