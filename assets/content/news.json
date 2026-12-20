@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "id": "teste",
+      "category": "teste",
+      "date": "20 DEZ 2026",
+      "title": "Só um teste",
+      "summary": "Era para testar",
+      "headline": "Era realmente só um teste",
+      "standfirst": "hello teste",
+      "image": "assets/news/science_stage_4.png"
+    },
+    {
       "body": [
         "By targeting the BRCA1–BARD1 interaction, BBIT20 triggers a coordinated cascade of alterations affecting DNA repair, transcriptional regulation, mitochondrial function, drug efflux and tumour cell invasiveness.",
         "These findings represent an important milestone in the development of BBIT20 and reinforce its potential as a differentiated therapeutic strategy for hard-to-treat cancers."
@@ -75,16 +85,6 @@
       "id": "school-of-startups-2026",
       "image": "assets/news/school_of_startups_official.jpg",
       "category": "COMPANY"
-    },
-    {
-      "id": "teste",
-      "category": "teste",
-      "date": "20 DEZ 2026",
-      "title": "Só um teste",
-      "summary": "Era para testar",
-      "headline": "Era realmente só um teste",
-      "standfirst": "hello teste",
-      "image": "assets/news/science_stage_4.png"
     }
   ]
 }
