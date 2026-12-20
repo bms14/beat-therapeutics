@@ -1,25 +1,45 @@
 export default async function handler(req, res) {
   const { code, error } = req.query;
-  const proto = req.headers['x-forwarded-proto'] || 'https';
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  const origin = `${proto}://${host}`;
 
-  function respond(message) {
-    return res.send(`<!DOCTYPE html><html><body><script>
-(function() {
-  var msg = ${JSON.stringify(message)};
-  if (window.opener) {
-    window.opener.postMessage(msg, ${JSON.stringify(origin)});
-    setTimeout(function() { window.close(); }, 200);
-  } else {
-    document.body.innerText = 'Auth complete — pode fechar esta janela.';
+  function page(status, detail) {
+    const msg = status === 'success'
+      ? `authorization:github:success:${JSON.stringify({ token: detail, provider: 'github' })}`
+      : `authorization:github:error:${JSON.stringify({ error: detail })}`;
+
+    return `<!DOCTYPE html><html><body style="font-family:monospace;padding:20px">
+<p><b>Status:</b> ${status}</p>
+<p><b>Detail:</b> ${status === 'success' ? detail.slice(0,8) + '...' : detail}</p>
+<p><b>window.opener:</b> <span id="op">checking...</span></p>
+<p id="result"></p>
+<script>
+var msg = ${JSON.stringify(msg)};
+var openerEl = document.getElementById('op');
+var resultEl = document.getElementById('result');
+if (window.opener) {
+  openerEl.textContent = 'found';
+  try {
+    window.opener.postMessage(msg, '*');
+    resultEl.textContent = 'postMessage sent OK — closing in 3s';
+  } catch(e) {
+    resultEl.textContent = 'postMessage error: ' + e.message;
   }
-})();
-</script></body></html>`);
+  setTimeout(function() { window.close(); }, 3000);
+} else {
+  openerEl.textContent = 'NULL — cannot communicate with parent';
+  resultEl.textContent = 'Trying localStorage fallback...';
+  try {
+    localStorage.setItem('decap-oauth-token', msg);
+    resultEl.textContent += ' stored. Close this window and refresh /admin';
+  } catch(e) {
+    resultEl.textContent += ' failed: ' + e.message;
+  }
+}
+</script>
+</body></html>`;
   }
 
   if (error || !code) {
-    return respond('authorization:github:error:' + JSON.stringify({ error: error || 'missing_code' }));
+    return res.send(page('error', error || 'missing_code'));
   }
 
   try {
@@ -37,11 +57,11 @@ export default async function handler(req, res) {
     const { access_token, error: tokenError } = data;
 
     if (tokenError || !access_token) {
-      return respond('authorization:github:error:' + JSON.stringify({ error: tokenError || 'no_token', raw: data }));
+      return res.send(page('error', tokenError || `no_token — raw: ${JSON.stringify(data)}`));
     }
 
-    return respond('authorization:github:success:' + JSON.stringify({ token: access_token, provider: 'github' }));
+    return res.send(page('success', access_token));
   } catch (err) {
-    return respond('authorization:github:error:' + JSON.stringify({ error: err.message }));
+    return res.send(page('error', err.message));
   }
 }
