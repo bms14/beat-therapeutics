@@ -140,10 +140,13 @@ class ActionPill extends StatelessWidget {
     style: OutlinedButton.styleFrom(
       backgroundColor: filled ? navy : Colors.transparent,
       foregroundColor: filled ? Colors.white : navy,
-      side: const BorderSide(color: navy),
+      side: filled ? BorderSide.none : const BorderSide(color: navy),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-      textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600),
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, height: 20/15),
     ),
     child: Text(text),
   );
