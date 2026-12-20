@@ -15,7 +15,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final json = jsonDecode(await rootBundle.loadString('assets/content/news.json')) as Map<String, dynamic>;
   final data = json['articles'] as List;
-  final news = data.map((e) => News.fromJson(e as Map<String, dynamic>)).toList();
+  final news = data
+      .map((e) => News.fromJson(e as Map<String, dynamic>))
+      .where((n) => n.id.isNotEmpty && n.title.isNotEmpty && n.image.isNotEmpty)
+      .toList();
   runApp(BeatApp(news: news));
 }
 
