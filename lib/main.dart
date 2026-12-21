@@ -470,9 +470,9 @@ class _Pipeline extends StatelessWidget {
             ]));
           }).toList())
         : _PipelineTimeline(stages: stages),
-      const SizedBox(height: 56),
+      const SizedBox(height: 32),
       Container(height: 1, color: const Color(0xFFCED8E3)),
-      const SizedBox(height: 40),
+      const SizedBox(height: 32),
       const _TherapeuticAreas(),
     ])));
   }
@@ -610,8 +610,8 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
           const SizedBox(height: 28),
           Text('SUPPORTING PUBLICATIONS',
             style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
-          const SizedBox(height: 12),
-          for (final p in pubs) Padding(padding: const EdgeInsets.only(bottom: 10), child: _pubLink(p)),
+          for (int idx = 0; idx < pubs.length; idx++)
+            _pubLink(pubs[idx], showDivider: idx < pubs.length - 1),
         ],
       ] else ...[
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -626,8 +626,9 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
             if (pubs.isNotEmpty) ...[
               Text('SUPPORTING PUBLICATIONS',
                 style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
-              const SizedBox(height: 16),
-              for (final p in pubs) Padding(padding: const EdgeInsets.only(bottom: 14), child: _pubLink(p)),
+              const SizedBox(height: 4),
+              for (int idx = 0; idx < pubs.length; idx++)
+                _pubLink(pubs[idx], showDivider: idx < pubs.length - 1),
             ],
           ])),
         ]),
@@ -635,19 +636,26 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
     ]);
   }
 
-  Widget _pubLink(({String label, String url, String year}) p) {
-    return InkWell(
-      onTap: () => openExternal(p.url),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Expanded(child: Text(p.label,
-            style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: navy))),
-          const Icon(Icons.north_east, size: 15, color: cyan),
-        ]),
-        const SizedBox(height: 4),
-        Text(p.year, style: bodyStyle(13)),
-      ]),
-    );
+  Widget _pubLink(({String label, String url, String year}) p, {bool showDivider = false}) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      InkWell(
+        onTap: () => openExternal(p.url),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Expanded(child: Text(p.label,
+                style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: navy))),
+              const SizedBox(width: 12),
+              const Icon(Icons.north_east, size: 15, color: cyan),
+            ]),
+            const SizedBox(height: 4),
+            Text(p.year, style: bodyStyle(13)),
+          ]),
+        ),
+      ),
+      if (showDivider) Container(height: 1, color: const Color(0xFFE2EAF0)),
+    ]);
   }
 
   @override
