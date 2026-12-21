@@ -145,9 +145,9 @@ class ActionPill extends StatelessWidget {
         side: filled ? BorderSide.none : const BorderSide(color: navy),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-        minimumSize: Size.zero,
+        // Figma Button: 16px vertical padding + 20px line-height = 52px total
+        minimumSize: const Size(0, 52),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
         textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, height: 20/15),
       ),
       child: Text(text),
@@ -283,17 +283,18 @@ class _Hero extends StatelessWidget {
       ));
     }
 
-    // Desktop
+    // Desktop — Figma Hero/Text uses gap-28 between all children
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-      const Eyebrow('First-in-class cancer therapeutics'), const SizedBox(height: 25),
+      const Eyebrow('First-in-class cancer therapeutics'),
+      const SizedBox(height: 28),
       Text.rich(TextSpan(style: displayStyle(72, letterSpacing: -1.08, weight: FontWeight.w600), children: [
         const TextSpan(text: "Turning cancer’s\ninstability\n"),
         TextSpan(text: "against it", style: const TextStyle(color: Color(0xFF0095B6))),
       ])),
-      const SizedBox(height: 22),
-      Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(20)),
       const SizedBox(height: 28),
-      Wrap(spacing: 12, runSpacing: 12, children: [
+      Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(20).copyWith(height: 32/20)),
+      const SizedBox(height: 28),
+      Wrap(spacing: 16, runSpacing: 12, children: [
         ActionPill('Get in touch', onTap: () => go(7)),
         ActionPill('Explore the science', onTap: () => go(1), filled: false),
       ]),
