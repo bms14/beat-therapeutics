@@ -440,55 +440,74 @@ class _Pipeline extends StatelessWidget {
     ('Future milestone', 'Phase I', 'First-in-human clinical evaluation.'),
   ];
 
-  // filled = stages 0 & 1 (Established/Demonstrated); outlined = stages 2 & 3
-  static bool _isFilled(int i) => i < 2;
-
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 800;
     return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading('Pipeline', 'Advancing BBIT20 towards clinical development'),
       mobile
-        // Mobile: stacked cards with dot + line on left
         ? Column(children: stages.asMap().entries.map((e) {
             final i = e.key; final value = e.value;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Column(children: [
-                  _PipelineDot(filled: _isFilled(i)),
-                  if (i < stages.length - 1) Container(width: 2, height: 80, color: const Color(0xFFCED8E3)),
-                ]),
-                const SizedBox(width: 20),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(value.$1.toUpperCase(), style: bodyStyle(10, color: _isFilled(i) ? slate : cyan, weight: FontWeight.w700)),
-                  const SizedBox(height: 10),
-                  Text(value.$2, style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  Text(value.$3, style: bodyStyle(14)),
-                ])),
+            final isLast = i == stages.length - 1;
+            return IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Column(children: [
+                _PipelineDot(index: i),
+                if (!isLast) Expanded(child: Container(width: 1, color: const Color(0xFFCED8E3))),
               ]),
-            );
+              const SizedBox(width: 20),
+              Expanded(child: Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 32),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(value.$1.toUpperCase(),
+                    style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
+                  const SizedBox(height: 10),
+                  Text(value.$2,
+                    style: GoogleFonts.figtree(fontSize: 20, fontWeight: FontWeight.w600, color: navy, height: 1.25)),
+                  const SizedBox(height: 10),
+                  Text(value.$3, style: bodyStyle(15)),
+                ]),
+              )),
+            ]));
           }).toList())
-        // Desktop: horizontal dot timeline
         : _PipelineTimeline(stages: stages),
-      const SizedBox(height: 74), const _TherapeuticAreas(),
+      const SizedBox(height: 56),
+      Container(height: 1, color: const Color(0xFFCED8E3)),
+      const SizedBox(height: 40),
+      const _TherapeuticAreas(),
     ])));
   }
 }
 
 class _PipelineDot extends StatelessWidget {
-  const _PipelineDot({required this.filled});
-  final bool filled;
+  const _PipelineDot({required this.index});
+  final int index;
   @override
-  Widget build(BuildContext context) => Container(
-    width: 20, height: 20,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: filled ? navy : Colors.transparent,
-      border: Border.all(color: filled ? navy : cyan, width: 2),
-    ),
-  );
+  Widget build(BuildContext context) {
+    // Figma spec:
+    // 0 & 1 (past stages): filled navy
+    // 2 (current priority): outlined grey
+    // 3 (future): outlined cyan
+    Color fillColor;
+    Color borderColor;
+    if (index < 2) {
+      fillColor = navy;
+      borderColor = navy;
+    } else if (index == 2) {
+      fillColor = Colors.transparent;
+      borderColor = const Color(0xFFCED8E3);
+    } else {
+      fillColor = Colors.transparent;
+      borderColor = cyan;
+    }
+    return Container(
+      width: 16, height: 16,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fillColor,
+        border: Border.all(color: borderColor, width: 2),
+      ),
+    );
+  }
 }
 
 class _PipelineTimeline extends StatelessWidget {
@@ -501,25 +520,25 @@ class _PipelineTimeline extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: List.generate(stages.length, (i) {
         final value = stages[i];
-        final filled = i < 2;
-        return Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Marker row: dot + line (except last has no line)
-          Row(children: [
-            _PipelineDot(filled: filled),
-            if (i < stages.length - 1)
-              Expanded(child: Container(height: 2, color: const Color(0xFFCED8E3))),
+        final lineColor = i < 2 ? navy : (i == 2 ? const Color(0xFFCED8E3) : cyan);
+        return Expanded(child: Padding(
+          padding: const EdgeInsets.only(right: 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              _PipelineDot(index: i),
+              if (i < stages.length - 1)
+                Expanded(child: Container(height: 1, color: lineColor)),
+            ]),
+            const SizedBox(height: 24),
+            Text(value.$1.toUpperCase(),
+              style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
+            const SizedBox(height: 14),
+            Text(value.$2,
+              style: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w600, color: navy, height: 1.2)),
+            const SizedBox(height: 12),
+            Text(value.$3, style: bodyStyle(15, color: slate).copyWith(height: 1.55)),
           ]),
-          const SizedBox(height: 20),
-          Text(value.$1.toUpperCase(),
-            style: bodyStyle(10, color: filled ? slate : cyan, weight: FontWeight.w700)),
-          const SizedBox(height: 16),
-          Text(value.$2, style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.only(right: 20),
-            child: Text(value.$3, style: bodyStyle(14)),
-          ),
-        ]));
+        ));
       }),
     );
   }
@@ -539,45 +558,131 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
     'Published evidence of antitumour activity, including in patient-derived organoids and xenografts, modulation of invasion-associated mechanisms and enhanced therapeutic responses to olaparib and gemcitabine.',
     'Research ongoing',
   ];
+  List<({String label, String url, String year})> _publicationsFor(int i) {
+    switch (i) {
+      case 0: return [
+        (label: 'Raimundo et al. — British Journal of Pharmacology', url: 'https://doi.org/10.1111/bph.15506', year: '2021'),
+        (label: 'Matos et al. — Molecular Cancer', url: 'https://doi.org/10.1186/s12943-026-02847-8', year: '2026'),
+      ];
+      case 1: return [
+        (label: 'Raimundo et al. — British Journal of Pharmacology', url: 'https://doi.org/10.1111/bph.15506', year: '2021'),
+      ];
+      case 2: return [
+        (label: 'Calheiros et al. — Journal of Experimental & Clinical Cancer Research', url: 'https://doi.org/10.1186/s13046-025-03389-5', year: '2025'),
+      ];
+      default: return [];
+    }
+  }
+
+  Widget _tabCard({required int index, required bool mobile}) {
+    final isSelected = selected == index;
+    return InkWell(
+      onTap: () => setState(() => selected = index),
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(
+          color: isSelected ? cyan : const Color(0xFFCED8E3),
+          width: isSelected ? 2 : 1,
+        ))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text('${index+1}'.padLeft(2, '0'),
+              style: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w600, color: cyan)),
+            const Icon(Icons.north_east, size: 16, color: cyan),
+          ]),
+          const SizedBox(height: 16),
+          Text(titles[index],
+            style: GoogleFonts.figtree(fontSize: mobile ? 16 : 17, fontWeight: FontWeight.w600, color: navy, height: 1.3)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _detail({required bool mobile}) {
+    final pubs = _publicationsFor(selected);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (mobile) ...[
+        Text(titles[selected],
+          style: GoogleFonts.newsreader(fontSize: 26, fontWeight: FontWeight.w400, color: navy, height: 1.2)),
+        const SizedBox(height: 16),
+        Text(texts[selected], style: bodyStyle(16).copyWith(height: 1.6)),
+        if (pubs.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          Text('SUPPORTING PUBLICATIONS',
+            style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
+          const SizedBox(height: 12),
+          for (final p in pubs) Padding(padding: const EdgeInsets.only(bottom: 10), child: _pubLink(p)),
+        ],
+      ] else ...[
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 7, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(titles[selected],
+              style: GoogleFonts.newsreader(fontSize: 34, fontWeight: FontWeight.w400, color: navy, height: 1.15)),
+            const SizedBox(height: 18),
+            Text(texts[selected], style: bodyStyle(16).copyWith(height: 1.6)),
+          ])),
+          const SizedBox(width: 60),
+          Expanded(flex: 6, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (pubs.isNotEmpty) ...[
+              Text('SUPPORTING PUBLICATIONS',
+                style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
+              const SizedBox(height: 16),
+              for (final p in pubs) Padding(padding: const EdgeInsets.only(bottom: 14), child: _pubLink(p)),
+            ],
+          ])),
+        ]),
+      ],
+    ]);
+  }
+
+  Widget _pubLink(({String label, String url, String year}) p) {
+    return InkWell(
+      onTap: () => openExternal(p.url),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Expanded(child: Text(p.label,
+            style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: navy))),
+          const Icon(Icons.north_east, size: 15, color: cyan),
+        ]),
+        const SizedBox(height: 4),
+        Text(p.year, style: bodyStyle(13)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
-    final tabs = Column(children: List.generate(4, (i) => Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: selected == i ? cyan : const Color(0xFFD5E1E8), width: selected == i ? 2 : 1))),
-      child: ListTile(onTap: () => setState(() => selected = i),
-        leading: Text('${i+1}'.padLeft(2, '0'), style: bodyStyle(12, color: cyan)),
-        title: Text(titles[i], style: bodyStyle(16, color: navy, weight: selected == i ? FontWeight.w700 : FontWeight.w500)),
-        trailing: const Icon(Icons.north_east, size: 17, color: cyan)),
-    )));
-    final detail = Padding(padding: const EdgeInsets.all(24), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(titles[selected], style: displayStyle(mobile ? 27 : 33)), const SizedBox(height: 16),
-      Text(texts[selected], style: bodyStyle(16)), const SizedBox(height: 20),
-      if (selected != 3) ...[const Eyebrow('Supporting publications'), const SizedBox(height: 10)],
-      if (selected == 0) ...[
-        InkWell(onTap: () => openExternal('https://doi.org/10.1111/bph.15506'), child: Text('Raimundo et al. — British Journal of Pharmacology  ↗', style: bodyStyle(14, color: navy))),
-        Text('2021', style: bodyStyle(12)), const SizedBox(height: 10),
-        InkWell(onTap: () => openExternal('https://doi.org/10.1186/s12943-026-02847-8'), child: Text('Matos et al. — Molecular Cancer  ↗', style: bodyStyle(14, color: navy))),
-        Text('2026', style: bodyStyle(12)),
-      ] else if (selected == 1) ...[
-        InkWell(onTap: () => openExternal('https://doi.org/10.1111/bph.15506'), child: Text('Raimundo et al. — British Journal of Pharmacology  ↗', style: bodyStyle(14, color: navy))),
-        Text('2021', style: bodyStyle(12)),
-      ] else if (selected == 2) ...[
-        InkWell(onTap: () => openExternal('https://doi.org/10.1186/s13046-025-03389-5'), child: Text('Calheiros et al. — Journal of Experimental & Clinical Cancer Research  ↗', style: bodyStyle(14, color: navy))),
-        Text('2025', style: bodyStyle(12)),
-      ],
-    ]));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Eyebrow('Therapeutic areas'), const SizedBox(height: 22),
-      mobile ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          detail,
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            IconButton(tooltip: 'Previous therapeutic area', onPressed: () => setState(() => selected = (selected + 3) % 4), icon: const Icon(Icons.arrow_back, color: navy)),
-            Text('${selected + 1} / 4', style: bodyStyle(14, color: cyan, weight: FontWeight.w600)),
-            IconButton(tooltip: 'Next therapeutic area', onPressed: () => setState(() => selected = (selected + 1) % 4), icon: const Icon(Icons.arrow_forward, color: navy)),
-          ]),
-        ])
-        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tabs), const SizedBox(width: 42), Expanded(flex: 2, child: detail)]),
+      Text('THERAPEUTIC AREAS',
+        style: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.3)),
+      const SizedBox(height: 28),
+      if (mobile) ...[
+        // Mobile: pager controls + selected card detail
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          IconButton(
+            onPressed: () => setState(() => selected = (selected + 3) % 4),
+            icon: const Icon(Icons.arrow_back, color: navy, size: 20),
+          ),
+          Text('${selected + 1} / 4', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: cyan)),
+          IconButton(
+            onPressed: () => setState(() => selected = (selected + 1) % 4),
+            icon: const Icon(Icons.arrow_forward, color: navy, size: 20),
+          ),
+        ]),
+        const SizedBox(height: 20),
+        _detail(mobile: true),
+      ] else ...[
+        // Desktop: 4 tabs in a row, detail below
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: List.generate(4, (i) =>
+          Expanded(child: Padding(
+            padding: EdgeInsets.only(right: i == 3 ? 0 : 24),
+            child: _tabCard(index: i, mobile: false),
+          )),
+        )),
+        const SizedBox(height: 48),
+        _detail(mobile: false),
+      ],
     ]);
   }
 }
