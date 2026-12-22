@@ -991,13 +991,16 @@ class _Partners extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       itemCount: items.length,
       separatorBuilder: (_, __) => const SizedBox(width: 40),
-      // No wrapper card — logos sit directly on the page.
-      // fitHeight so each logo uses the full 140px vertical space, letting
-      // tall and wide marks appear at the same visual weight as in Figma.
-      itemBuilder: (context, i) => Image.asset(
-        'assets/partners/figma/${items[i]}',
-        height: 140,
-        fit: BoxFit.fitHeight,
+      // Fixed-width slots; fitWidth makes each logo span the slot's full
+      // width and the rail height clips any overflow. This keeps all marks
+      // at a comparable horizontal scale instead of forcing their heights.
+      itemBuilder: (context, i) => SizedBox(
+        width: 180,
+        child: Center(child: Image.asset(
+          'assets/partners/figma/${items[i]}',
+          width: 180,
+          fit: BoxFit.fitWidth,
+        )),
       ),
     ),
   );
