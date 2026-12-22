@@ -234,51 +234,52 @@ class _Hero extends StatelessWidget {
 
     if (mobile) {
       // Mobile per Figma: title wraps naturally, body 20px, full-width stacked buttons,
-      // image absolute below with top/bottom fades.
-      return Container(color: ice, child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Eyebrow('First-in-class cancer therapeutics'),
-          const SizedBox(height: 28),
-          Text.rich(TextSpan(
-            style: GoogleFonts.newsreader(fontSize: 40, fontWeight: FontWeight.w500, color: navy, height: 46/40, letterSpacing: -0.6),
-            children: const [
-              TextSpan(text: "Turning cancer’s instability "),
-              TextSpan(text: "against it", style: TextStyle(color: Color(0xFF0095B6))),
-            ],
-          )),
-          const SizedBox(height: 28),
-          Text(
-            'BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.',
-            style: bodyStyle(20).copyWith(height: 32/20),
-          ),
-          const SizedBox(height: 28),
-          ActionPill('Get in touch', onTap: () => go(7), fullWidth: true),
-          const SizedBox(height: 12),
-          ActionPill('Explore the science', onTap: () => go(1), filled: false, fullWidth: true),
-          const SizedBox(height: 40),
-          Stack(children: [
-            SizedBox(
-              height: 420,
-              width: double.infinity,
-              child: ClipRect(child: OverflowBox(
-                maxWidth: MediaQuery.sizeOf(context).width * 1.9,
-                child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover),
-              )),
+      // image full-width with DNA centred, top/bottom fades blend with surrounding bg.
+      return Container(color: ice, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Text block has 24px side padding
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Eyebrow('First-in-class cancer therapeutics'),
+            const SizedBox(height: 28),
+            Text.rich(TextSpan(
+              style: GoogleFonts.newsreader(fontSize: 40, fontWeight: FontWeight.w500, color: navy, height: 46/40, letterSpacing: -0.6),
+              children: const [
+                TextSpan(text: "Turning cancer’s instability "),
+                TextSpan(text: "against it", style: TextStyle(color: Color(0xFF0095B6))),
+              ],
+            )),
+            const SizedBox(height: 28),
+            Text(
+              'BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.',
+              style: bodyStyle(20).copyWith(height: 32/20),
             ),
-            // Top fade
-            Positioned(top: 0, left: 0, right: 0, height: 170,
-              child: Container(decoration: BoxDecoration(gradient: LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [ice, ice.withValues(alpha: 0)])))),
-            // Bottom fade
-            Positioned(bottom: 0, left: 0, right: 0, height: 90,
-              child: Container(decoration: BoxDecoration(gradient: LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Colors.white.withValues(alpha: 0), Colors.white])))),
+            const SizedBox(height: 28),
+            ActionPill('Get in touch', onTap: () => go(7), fullWidth: true),
+            const SizedBox(height: 12),
+            ActionPill('Explore the science', onTap: () => go(1), filled: false, fullWidth: true),
           ]),
+        ),
+        const SizedBox(height: 40),
+        // Image is full-width (no side padding), DNA centred
+        Stack(children: [
+          SizedBox(
+            height: 420,
+            width: double.infinity,
+            child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: Alignment.center),
+          ),
+          // Top fade — blends from ice into image
+          Positioned(top: 0, left: 0, right: 0, height: 170,
+            child: Container(decoration: BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [ice, ice.withValues(alpha: 0)])))),
+          // Bottom fade — blends into white (next section is Science on white)
+          Positioned(bottom: 0, left: 0, right: 0, height: 90,
+            child: Container(decoration: BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Colors.white.withValues(alpha: 0), Colors.white])))),
         ]),
-      ));
+      ]));
     }
 
     // Desktop — Figma Hero/Text uses gap-28 between all children
@@ -390,33 +391,30 @@ class _ScienceState extends State<_Science> {
     final mobileStageBody = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${stage + 1}'.padLeft(2, '0'),
-          style: bodyStyle(15, color: const Color(0xFF0095B6), weight: FontWeight.w600)),
-        const SizedBox(width: 12),
+          style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF0095B6))),
+        const SizedBox(width: 14),
         Expanded(child: Text(titles[stage],
-          style: bodyStyle(17, color: navy, weight: FontWeight.w600))),
+          style: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: navy))),
       ]),
-      const SizedBox(height: 12),
+      const SizedBox(height: 14),
       Padding(
-        padding: const EdgeInsets.only(left: 30),
-        child: Text(descriptions[stage], style: bodyStyle(14)),
+        padding: const EdgeInsets.only(left: 33),
+        child: Text(descriptions[stage], style: bodyStyle(15).copyWith(height: 1.55)),
       ),
-      const SizedBox(height: 20),
-      InkWell(
-        onTap: () => setState(() => stage = (stage + 1) % titles.length),
-        borderRadius: BorderRadius.circular(30),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFFCED8E3)),
-            borderRadius: BorderRadius.circular(30),
-          ),
+      const SizedBox(height: 24),
+      // Next stage — plain text link, no border
+      Padding(
+        padding: const EdgeInsets.only(left: 33),
+        child: InkWell(
+          onTap: () => setState(() => stage = (stage + 1) % titles.length),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('Next stage', style: bodyStyle(13, color: navy, weight: FontWeight.w600)),
+            Text('Next stage',
+              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: navy)),
             const SizedBox(width: 10),
-            const Icon(Icons.arrow_forward, size: 14, color: cyan),
-            const SizedBox(width: 10),
+            const Icon(Icons.arrow_forward, size: 16, color: cyan),
+            const SizedBox(width: 14),
             Text('${stage + 1} / ${titles.length}',
-              style: bodyStyle(13, color: slate)),
+              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: slate)),
           ]),
         ),
       ),
@@ -447,20 +445,28 @@ class _ScienceState extends State<_Science> {
         if (mobile) {
           return Column(children: pillars.map((p) => Container(
             margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 18, 20, 18),
             decoration: BoxDecoration(
               color: ice,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(children: [
-              SizedBox(
-                width: 44, height: 44,
-                child: Image.asset(p.$1, fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 32, color: cyan)),
+              // Icon in cyan outlined circle, matching desktop treatment
+              Container(
+                width: 56, height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: cyan, width: 1.5),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Image.asset(p.$1, fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 28, color: cyan)),
+                ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 20),
               Expanded(child: Text(p.$2,
-                style: bodyStyle(15, color: navy, weight: FontWeight.w600))),
+                style: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w600, color: navy))),
             ]),
           )).toList());
         }
@@ -513,20 +519,21 @@ class _Pipeline extends StatelessWidget {
             final isLast = i == stages.length - 1;
             return IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Column(children: [
+                const SizedBox(height: 4),
                 _PipelineDot(index: i),
                 if (!isLast) Expanded(child: Container(width: 1, color: const Color(0xFFCED8E3))),
               ]),
-              const SizedBox(width: 20),
+              const SizedBox(width: 24),
               Expanded(child: Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : 32),
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 40),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(value.$1.toUpperCase(),
-                    style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
-                  const SizedBox(height: 10),
+                    style: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.3)),
+                  const SizedBox(height: 12),
                   Text(value.$2,
-                    style: GoogleFonts.figtree(fontSize: 20, fontWeight: FontWeight.w600, color: navy, height: 1.25)),
-                  const SizedBox(height: 10),
-                  Text(value.$3, style: bodyStyle(15)),
+                    style: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w700, color: navy, height: 1.25)),
+                  const SizedBox(height: 14),
+                  Text(value.$3, style: bodyStyle(15).copyWith(height: 1.55)),
                 ]),
               )),
             ]));
@@ -673,7 +680,7 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
           Text('SUPPORTING PUBLICATIONS',
             style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
           for (int idx = 0; idx < pubs.length; idx++)
-            _pubLink(pubs[idx], showDivider: idx < pubs.length - 1),
+            _pubLink(pubs[idx], showDivider: idx < pubs.length - 1, mobile: true),
         ],
       ] else ...[
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -698,7 +705,21 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
     ]);
   }
 
-  Widget _pubLink(({String label, String url, String year}) p, {bool showDivider = false}) {
+  Widget _pubLink(({String label, String url, String year}) p, {bool showDivider = false, bool mobile = false}) {
+    if (mobile) {
+      // Mobile: single cyan text block "Label, Year" — no arrow icon, divider between
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          onTap: () => openExternal(p.url),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Text('${p.label}, ${p.year}',
+              style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6), height: 1.5)),
+          ),
+        ),
+        if (showDivider) Container(height: 1, color: const Color(0xFFE2EAF0)),
+      ]);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       InkWell(
         onTap: () => openExternal(p.url),
