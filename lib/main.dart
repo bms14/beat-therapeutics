@@ -444,29 +444,29 @@ class _ScienceState extends State<_Science> {
         ];
         if (mobile) {
           return Column(children: pillars.map((p) => Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.fromLTRB(16, 18, 20, 18),
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: ice,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Row(children: [
-              // Icon in cyan outlined circle, matching desktop treatment
+              // Compact cyan outlined circle per Figma mobile
               Container(
-                width: 56, height: 56,
+                width: 40, height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: cyan, width: 1.5),
+                  border: Border.all(color: cyan, width: 1.4),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(7),
                   child: Image.asset(p.$1, fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 28, color: cyan)),
+                    errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 20, color: cyan)),
                 ),
               ),
-              const SizedBox(width: 20),
+              const SizedBox(width: 14),
               Expanded(child: Text(p.$2,
-                style: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w600, color: navy))),
+                style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, color: navy, height: 1.3))),
             ]),
           )).toList());
         }
@@ -514,19 +514,17 @@ class _Pipeline extends StatelessWidget {
     return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading('Pipeline', 'Advancing BBIT20 towards clinical development'),
       mobile
-        ? Column(children: stages.asMap().entries.map((e) {
-            final i = e.key; final value = e.value;
-            final isLast = i == stages.length - 1;
-            return IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Column(children: [
-                const SizedBox(height: 6),
-                _PipelineDot(index: i),
-                if (!isLast) Expanded(child: Container(width: 1, color: const Color(0xFFCED8E3))),
-              ]),
-              const SizedBox(width: 28),
-              Expanded(child: Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : 56),
+        // Mobile per Figma: single left-aligned column, dot sits above each stage
+        // (no horizontal row, no vertical connecting line)
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start,
+            children: stages.asMap().entries.map((e) {
+              final i = e.key; final value = e.value;
+              final isLast = i == stages.length - 1;
+              return Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 48),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  _PipelineDot(index: i),
+                  const SizedBox(height: 24),
                   Text(value.$1.toUpperCase(),
                     style: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.4)),
                   const SizedBox(height: 14),
@@ -535,9 +533,8 @@ class _Pipeline extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(value.$3, style: bodyStyle(16).copyWith(height: 1.55)),
                 ]),
-              )),
-            ]));
-          }).toList())
+              );
+            }).toList())
         : _PipelineTimeline(stages: stages),
       const SizedBox(height: 48),
       Container(height: 1, color: const Color(0xFFCED8E3)),
