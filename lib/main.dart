@@ -144,11 +144,9 @@ class ActionPill extends StatelessWidget {
         foregroundColor: filled ? Colors.white : navy,
         side: filled ? BorderSide.none : const BorderSide(color: navy),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-        // Figma Button: 16px vertical padding + 20px line-height = 52px total
-        minimumSize: const Size(0, 52),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, height: 20/15),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+        minimumSize: const Size(0, 56),
+        textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, height: 1.2),
       ),
       child: Text(text),
     );
@@ -385,16 +383,17 @@ class _ScienceState extends State<_Science> {
         ),
     ]);
 
-    return Container(color: Colors.white, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [  // science-start
+    return Container(color: Colors.white, child: FrameContainer(paddingTop: 112, paddingBottom: 112, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [  // science-start
       const SectionHeading('Science and technology', 'Disrupting DNA repair to expose cancer vulnerabilities'),
+      const SizedBox(height: 24),
       mobile
-        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [visual, const SizedBox(height: 28), progress])
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [visual, const SizedBox(height: 48), progress])
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 10, child: visual),
             const SizedBox(width: 96),
             Expanded(flex: 9, child: progress),
           ]),
-      const SizedBox(height: 56),
+      const SizedBox(height: 96),
       // Three pillars with icons
       LayoutBuilder(builder: (context, c) {
         final cols = c.maxWidth < 600 ? 1 : 3;
