@@ -8,8 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 const navy = Color(0xFF13244A);
 const cyan = Color(0xFF00C3ED);
+const teal = Color(0xFF0095B6); // 'against it', numbers, mobile links
 const slate = Color(0xFF4F5F7E);
-const ice = Color(0xFFF4F8FB);
+const ice = Color(0xFFF4FAFD); // beat/surface/soft
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -112,7 +113,8 @@ class Eyebrow extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Text(text.toUpperCase(), style: GoogleFonts.figtree(
-    fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: cyan));
+    // Figma Beat/Label: Figtree SemiBold 13px, letterSpacing 8% (1.04px), lineHeight 16
+    fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.04, height: 16/13, color: cyan));
 }
 
 class SectionHeading extends StatelessWidget {
@@ -121,9 +123,17 @@ class SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
+    // Figma Beat/H2: Newsreader Light 48px desktop, mobile ~34px; lineHeight 56/48 ≈ 1.17; letterSpacing -1%
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Eyebrow(eyebrow), const SizedBox(height: 18),
-      Text(title, style: displayStyle(mobile ? 34 : 48, letterSpacing: -0.48)),
+      Eyebrow(eyebrow),
+      const SizedBox(height: 20),
+      Text(title, style: GoogleFonts.newsreader(
+        fontSize: mobile ? 34 : 48,
+        fontWeight: FontWeight.w300,
+        color: navy,
+        height: 56/48,
+        letterSpacing: mobile ? -0.34 : -0.48,
+      )),
       const SizedBox(height: 32),
     ]);
   }
@@ -213,7 +223,7 @@ class _NavigationState extends State<_Navigation> {
           InkWell(onTap: () => widget.go(0), child: Image.asset('assets/brand/logo_figma.png', height: 54, width: 142, fit: BoxFit.contain)),
           const Spacer(),
           if (!mobile) ...items.map((e) => Padding(padding: const EdgeInsets.only(left: 16),
-            child: e.$2 == 7 ? FilledButton(onPressed: () => widget.go(e.$2), style: FilledButton.styleFrom(backgroundColor: navy, padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 18), minimumSize: const Size(0, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))), child: Text(e.$1, style: bodyStyle(14, color: Colors.white, weight: FontWeight.w600))) : TextButton(onPressed: () => widget.go(e.$2), child: Text(e.$1, style: bodyStyle(14, color: navy))))),
+            child: e.$2 == 7 ? FilledButton(onPressed: () => widget.go(e.$2), style: FilledButton.styleFrom(backgroundColor: navy, padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 18), minimumSize: const Size(0, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))), child: Text(e.$1, style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white))) : TextButton(onPressed: () => widget.go(e.$2), child: Text(e.$1, style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: navy))))),
           if (mobile) IconButton(onPressed: () => setState(() => expanded = !expanded),
             icon: Icon(expanded ? Icons.close : Icons.menu, color: navy), tooltip: 'Open menu'),
         ]),
@@ -246,7 +256,7 @@ class _Hero extends StatelessWidget {
               style: GoogleFonts.newsreader(fontSize: 40, fontWeight: FontWeight.w500, color: navy, height: 46/40, letterSpacing: -0.6),
               children: const [
                 TextSpan(text: "Turning cancer’s instability "),
-                TextSpan(text: "against it", style: TextStyle(color: Color(0xFF0095B6))),
+                TextSpan(text: "against it", style: TextStyle(color: teal)),
               ],
             )),
             const SizedBox(height: 28),
@@ -288,7 +298,7 @@ class _Hero extends StatelessWidget {
       const SizedBox(height: 28),
       Text.rich(TextSpan(style: displayStyle(72, letterSpacing: -1.08, weight: FontWeight.w600), children: [
         const TextSpan(text: "Turning cancer’s\ninstability\n"),
-        TextSpan(text: "against it", style: const TextStyle(color: Color(0xFF0095B6))),
+        TextSpan(text: "against it", style: const TextStyle(color: teal)),
       ])),
       const SizedBox(height: 28),
       Text('BEAT Therapeutics is a drug discovery and development biotech company dedicated to advancing targeted therapies designed to exploit cancer vulnerabilities and address treatment resistance in hard-to-treat cancers.', style: bodyStyle(20).copyWith(height: 32/20)),
@@ -369,7 +379,7 @@ class _ScienceState extends State<_Science> {
                 padding: const EdgeInsets.only(top: 16, bottom: 16),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(width: 50, child: Text('${i + 1}'.padLeft(2, '0'),
-                      style: bodyStyle(15, color: const Color(0xFF0095B6), weight: FontWeight.w600))),
+                      style: bodyStyle(15, color: teal, weight: FontWeight.w600))),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(titles[i], style: bodyStyle(19, color: navy, weight: FontWeight.w600)),
                     if (i == stage) ...[
@@ -382,7 +392,7 @@ class _ScienceState extends State<_Science> {
             ),
             // Separator: 3px cyan for active, 1px light blue for inactive
             Container(height: i == stage ? 3 : 1,
-              color: i == stage ? const Color(0xFF0095B6) : const Color(0xFFD1E3ED)),
+              color: i == stage ? teal : const Color(0xFFD1E3ED)),
           ]),
         ),
     ]);
@@ -391,10 +401,11 @@ class _ScienceState extends State<_Science> {
     final mobileStageBody = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${stage + 1}'.padLeft(2, '0'),
-          style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF0095B6))),
+          style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600, color: teal)),
         const SizedBox(width: 14),
         Expanded(child: Text(titles[stage],
-          style: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: navy))),
+          // Beat/Subheading smaller variant: Figtree SemiBold ~18-20px
+          style: GoogleFonts.figtree(fontSize: 19, fontWeight: FontWeight.w600, color: navy, height: 26/19))),
       ]),
       const SizedBox(height: 14),
       Padding(
@@ -409,12 +420,12 @@ class _ScienceState extends State<_Science> {
           onTap: () => setState(() => stage = (stage + 1) % titles.length),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text('Next stage',
-              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6))),
+              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
             const SizedBox(width: 10),
-            const Icon(Icons.arrow_forward, size: 16, color: Color(0xFF0095B6)),
+            const Icon(Icons.arrow_forward, size: 16, color: teal),
             const SizedBox(width: 14),
             Text('${stage + 1} / ${titles.length}',
-              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6))),
+              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
           ]),
         ),
       ),
@@ -486,10 +497,12 @@ class _ScienceState extends State<_Science> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(p.$2, style: bodyStyle(15, color: navy, weight: FontWeight.w600), textAlign: TextAlign.center),
+              // Beat/Subheading: Figtree SemiBold 22px, lineHeight 30
+              Text(p.$2, style: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w600, color: navy, height: 30/22), textAlign: TextAlign.center),
               if (p.$3.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(p.$3, style: bodyStyle(13), textAlign: TextAlign.center),
+                const SizedBox(height: 10),
+                // Beat/Body: Figtree Regular 16px, lineHeight 26
+                Text(p.$3, style: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: slate, height: 26/16), textAlign: TextAlign.center),
               ],
             ]),
           )).toList(),
@@ -525,13 +538,14 @@ class _Pipeline extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _PipelineDot(index: i),
                   const SizedBox(height: 24),
-                  Text(value.$1.toUpperCase(),
-                    style: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.4)),
+                  Eyebrow(value.$1),
                   const SizedBox(height: 14),
                   Text(value.$2,
-                    style: GoogleFonts.figtree(fontSize: 24, fontWeight: FontWeight.w700, color: navy, height: 1.2)),
+                    // Figma Beat/Subheading: Figtree SemiBold 22px, lineHeight 30
+                    style: GoogleFonts.figtree(fontSize: 24, fontWeight: FontWeight.w600, color: navy, height: 30/24)),
                   const SizedBox(height: 16),
-                  Text(value.$3, style: bodyStyle(16).copyWith(height: 1.55)),
+                  // Figma Beat/Body: Figtree Regular 16px, lineHeight 26
+                  Text(value.$3, style: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: slate, height: 26/16)),
                 ]),
               );
             }).toList())
@@ -596,13 +610,14 @@ class _PipelineTimeline extends StatelessWidget {
                 Expanded(child: Container(height: 1, color: lineColor)),
             ]),
             const SizedBox(height: 24),
-            Text(value.$1.toUpperCase(),
-              style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
+            Eyebrow(value.$1),
             const SizedBox(height: 14),
             Text(value.$2,
-              style: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w600, color: navy, height: 1.2)),
+              // Beat/Subheading: Figtree SemiBold 22px, lineHeight 30
+              style: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w600, color: navy, height: 30/22)),
             const SizedBox(height: 12),
-            Text(value.$3, style: bodyStyle(15, color: slate).copyWith(height: 1.55)),
+            // Beat/Body: Figtree Regular 16px, lineHeight 26
+            Text(value.$3, style: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: slate, height: 26/16)),
           ]),
         ));
       }),
@@ -674,8 +689,7 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
         Text(texts[selected], style: bodyStyle(16).copyWith(height: 1.6)),
         if (pubs.isNotEmpty) ...[
           const SizedBox(height: 28),
-          Text('SUPPORTING PUBLICATIONS',
-            style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
+          const Eyebrow('Supporting publications'),
           const SizedBox(height: 4),
           for (final p in pubs) _pubLink(p, mobile: true),
         ],
@@ -690,8 +704,7 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
           const SizedBox(width: 60),
           Expanded(flex: 6, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (pubs.isNotEmpty) ...[
-              Text('SUPPORTING PUBLICATIONS',
-                style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
+              const Eyebrow('Supporting publications'),
               const SizedBox(height: 4),
               for (int idx = 0; idx < pubs.length; idx++)
                 _pubLink(pubs[idx], showDivider: idx < pubs.length - 1),
@@ -710,7 +723,7 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
         child: Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text('${p.label}, ${p.year}',
-            style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6), height: 1.45)),
+            style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: teal, height: 1.45)),
         ),
       );
     }
@@ -739,8 +752,7 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('THERAPEUTIC AREAS',
-        style: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.3)),
+      const Eyebrow('Therapeutic areas'),
       const SizedBox(height: 32),
       if (mobile) ...[
         // Mobile: compact left-aligned pager ← 1/4 →, then detail
