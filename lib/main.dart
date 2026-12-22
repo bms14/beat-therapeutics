@@ -867,14 +867,16 @@ class _Team extends StatelessWidget {
       Wrap(spacing: 17, runSpacing: 17, children: members.map((m) {
         final icons = Row(mainAxisSize: MainAxisSize.min, children: [
           IconButton(tooltip: 'LinkedIn — ${m.$1}', onPressed: () => openExternal(m.$5),
-            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-            icon: const Text('in', style: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.bold))),
+            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: const Text('in', style: TextStyle(color: navy, fontSize: 16, fontWeight: FontWeight.bold))),
+          const SizedBox(width: 18),
           IconButton(tooltip: 'ORCID — ${m.$1}', onPressed: () => openExternal(m.$6),
-            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-            icon: const Text('iD', style: TextStyle(color: Color(0xFF668B17), fontSize: 18, fontWeight: FontWeight.bold))),
+            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: const Text('iD', style: TextStyle(color: Color(0xFF668B17), fontSize: 15, fontWeight: FontWeight.bold))),
+          const SizedBox(width: 18),
           IconButton(tooltip: 'Email — ${m.$1}', onPressed: () => openExternal(m.$7),
-            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-            icon: const Icon(Icons.mail_outline, color: slate, size: 20)),
+            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: const Icon(Icons.mail_outline, color: slate, size: 17)),
         ]);
         final moreButton = TextButton(
           onPressed: () => showDialog<void>(context: context, builder: (context) => AlertDialog(
@@ -910,8 +912,11 @@ class _Team extends StatelessWidget {
               Text(m.$4, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
               const SizedBox(height: 18),
             ],
-            // "More +" left, icons right — all on one row
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [moreButton, icons]),
+            // "More +" aligned with text column (past photo), icons flush right
+            Padding(
+              padding: const EdgeInsets.only(left: 104), // 86px avatar + 18px gap
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [moreButton, icons]),
+            ),
           ]),
         );
       }).toList()),
