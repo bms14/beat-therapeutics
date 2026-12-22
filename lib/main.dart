@@ -356,25 +356,28 @@ class _ScienceState extends State<_Science> {
       ),
     );
 
-    // Right side: numbered list per Figma spec
+    // Right side: numbered list per Figma spec — each item has fixed height
     final progress = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (int i = 0; i < titles.length; i++)
         InkWell(
           onTap: () => setState(() => stage = i),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 50, child: Text('${i + 1}'.padLeft(2, '0'),
-                    style: bodyStyle(15, color: const Color(0xFF0095B6), weight: FontWeight.w600))),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(titles[i], style: bodyStyle(19, color: navy, weight: FontWeight.w600)),
-                  if (i == stage) ...[
-                    const SizedBox(height: 6),
-                    Text(descriptions[i], style: bodyStyle(14)),
-                  ],
-                ])),
-              ]),
+            SizedBox(
+              height: 130, // Figma: each step is ~118-130px tall regardless of selection state
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 16),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 50, child: Text('${i + 1}'.padLeft(2, '0'),
+                      style: bodyStyle(15, color: const Color(0xFF0095B6), weight: FontWeight.w600))),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(titles[i], style: bodyStyle(19, color: navy, weight: FontWeight.w600)),
+                    if (i == stage) ...[
+                      const SizedBox(height: 8),
+                      Text(descriptions[i], style: bodyStyle(14)),
+                    ],
+                  ])),
+                ]),
+              ),
             ),
             // Separator: 3px cyan for active, 1px light blue for inactive
             Container(height: i == stage ? 3 : 1,
