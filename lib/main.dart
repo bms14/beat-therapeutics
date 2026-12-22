@@ -825,8 +825,13 @@ class _Story extends StatelessWidget {
   }
 }
 
-class _Team extends StatelessWidget {
+class _Team extends StatefulWidget {
   const _Team();
+  @override
+  State<_Team> createState() => _TeamState();
+}
+class _TeamState extends State<_Team> {
+  final Set<int> expanded = {};
   static const members = [
     (
       'Ana Catarina Matos', 'Chief Operating Officer (COO)', 'assets/photos/ana.png',
@@ -864,7 +869,10 @@ class _Team extends StatelessWidget {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading('Team', 'The people advancing BBIT20'),
-      Wrap(spacing: 17, runSpacing: 17, children: members.map((m) {
+      Wrap(spacing: 17, runSpacing: 17, children: members.asMap().entries.map((entry) {
+        final i = entry.key; final m = entry.value;
+        final isExpanded = expanded.contains(i);
+
         final icons = Row(mainAxisSize: MainAxisSize.min, children: [
           IconButton(tooltip: 'LinkedIn — ${m.$1}', onPressed: () => openExternal(m.$5),
             padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -878,19 +886,19 @@ class _Team extends StatelessWidget {
             padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
             icon: const Icon(Icons.mail_outline, color: slate, size: 17)),
         ]);
+
         final moreButton = TextButton(
-          onPressed: () => showDialog<void>(context: context, builder: (context) => AlertDialog(
-            title: Text(m.$1),
-            content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(m.$2, style: bodyStyle(14, color: navy)),
-              const SizedBox(height: 12),
-              Text(m.$4, style: bodyStyle(15)),
-            ])),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
-          )),
+          onPressed: () => setState(() => expanded.add(i)),
           style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
           child: Text('More  +', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
         );
+
+        final closeButton = TextButton(
+          onPressed: () => setState(() => expanded.remove(i)),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          child: Text('Close  ×', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
+        );
+
         return Container(
           width: mobile ? double.infinity : 382,
           padding: const EdgeInsets.all(24),
@@ -908,14 +916,19 @@ class _Team extends StatelessWidget {
               ])),
             ]),
             const SizedBox(height: 18),
-            if (!mobile) ...[
+            // Desktop always shows bio; mobile shows bio only when expanded
+            if (!mobile || isExpanded) ...[
               Text(m.$4, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
               const SizedBox(height: 18),
             ],
-            // "More +" aligned with text column (past photo), icons flush right
+            // Footer row: left-aligned action, icons flush right
             Padding(
-              padding: const EdgeInsets.only(left: 104), // 86px avatar + 18px gap
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [moreButton, icons]),
+              padding: const EdgeInsets.only(left: 104),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                // On mobile: swap More ↔ Close when expanded. On desktop: always show More.
+                mobile && isExpanded ? closeButton : moreButton,
+                icons,
+              ]),
             ),
           ]),
         );
