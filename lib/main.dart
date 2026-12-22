@@ -261,12 +261,12 @@ class _Hero extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 40),
-        // Image is full-width (no side padding), DNA centred
+        // Image is full-width (no side padding); DNA sits slightly left-of-centre per Figma
         Stack(children: [
           SizedBox(
             height: 420,
             width: double.infinity,
-            child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: Alignment.center),
+            child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: const Alignment(-0.45, 0)),
           ),
           // Top fade — blends from ice into image
           Positioned(top: 0, left: 0, right: 0, height: 170,
@@ -402,19 +402,19 @@ class _ScienceState extends State<_Science> {
         child: Text(descriptions[stage], style: bodyStyle(15).copyWith(height: 1.55)),
       ),
       const SizedBox(height: 24),
-      // Next stage — plain text link, no border
+      // Next stage — plain text link, all cyan per Figma
       Padding(
         padding: const EdgeInsets.only(left: 33),
         child: InkWell(
           onTap: () => setState(() => stage = (stage + 1) % titles.length),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text('Next stage',
-              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: navy)),
+              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6))),
             const SizedBox(width: 10),
-            const Icon(Icons.arrow_forward, size: 16, color: cyan),
+            const Icon(Icons.arrow_forward, size: 16, color: Color(0xFF0095B6)),
             const SizedBox(width: 14),
             Text('${stage + 1} / ${titles.length}',
-              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: slate)),
+              style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6))),
           ]),
         ),
       ),
@@ -519,21 +519,21 @@ class _Pipeline extends StatelessWidget {
             final isLast = i == stages.length - 1;
             return IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Column(children: [
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 _PipelineDot(index: i),
                 if (!isLast) Expanded(child: Container(width: 1, color: const Color(0xFFCED8E3))),
               ]),
-              const SizedBox(width: 24),
+              const SizedBox(width: 28),
               Expanded(child: Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : 40),
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 56),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(value.$1.toUpperCase(),
-                    style: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.3)),
-                  const SizedBox(height: 12),
-                  Text(value.$2,
-                    style: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w700, color: navy, height: 1.25)),
+                    style: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.4)),
                   const SizedBox(height: 14),
-                  Text(value.$3, style: bodyStyle(15).copyWith(height: 1.55)),
+                  Text(value.$2,
+                    style: GoogleFonts.figtree(fontSize: 24, fontWeight: FontWeight.w700, color: navy, height: 1.2)),
+                  const SizedBox(height: 16),
+                  Text(value.$3, style: bodyStyle(16).copyWith(height: 1.55)),
                 ]),
               )),
             ]));
