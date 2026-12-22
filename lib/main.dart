@@ -808,12 +808,12 @@ class _Story extends StatelessWidget {
       child: Image.asset(
         'assets/brand/our_story_plant.jpg',
         width: double.infinity,
-        height: mobile ? 420 : 560,
+        height: mobile ? 340 : 440,
         fit: BoxFit.cover,
-        // Per Figma: little sky on top, more of the trunk/roots visible at the bottom
-        alignment: const Alignment(0, 0.6),
+        // Per Figma: little sky on top, more trunk/roots visible at the bottom
+        alignment: const Alignment(0, 0.4),
         errorBuilder: (context, error, stack) => Container(
-          height: mobile ? 420 : 560, color: ice, alignment: Alignment.center,
+          height: mobile ? 340 : 440, color: ice, alignment: Alignment.center,
           child: Text('Approved Tabernaemontana elegans photograph\nExport from Figma (Our story)',
             textAlign: TextAlign.center, style: bodyStyle(14)),
         ),
