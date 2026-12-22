@@ -986,20 +986,18 @@ class _Partners extends StatelessWidget {
     '22_mog.png',
   ];
   Widget logoRail(List<String> items) => SizedBox(
-    height: 120,
+    height: 140,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       itemCount: items.length,
-      separatorBuilder: (_, __) => const SizedBox(width: 32),
-      // No background / no border / minimal padding — per Figma the logos
-      // sit directly on the surface. Larger container + tiny padding lets
-      // each logo (e.g. Portugal Ventures) occupy the full slot.
-      itemBuilder: (context, i) => SizedBox(
-        width: 180,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Image.asset('assets/partners/figma/${items[i]}', fit: BoxFit.contain),
-        ),
+      separatorBuilder: (_, __) => const SizedBox(width: 40),
+      // No wrapper card — logos sit directly on the page.
+      // fitHeight so each logo uses the full 140px vertical space, letting
+      // tall and wide marks appear at the same visual weight as in Figma.
+      itemBuilder: (context, i) => Image.asset(
+        'assets/partners/figma/${items[i]}',
+        height: 140,
+        fit: BoxFit.fitHeight,
       ),
     ),
   );
