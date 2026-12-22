@@ -473,9 +473,9 @@ class _Pipeline extends StatelessWidget {
             ]));
           }).toList())
         : _PipelineTimeline(stages: stages),
-      const SizedBox(height: 96),
+      const SizedBox(height: 48),
       Container(height: 1, color: const Color(0xFFCED8E3)),
-      const SizedBox(height: 64),
+      const SizedBox(height: 40),
       const _TherapeuticAreas(),
     ])));
   }
@@ -667,7 +667,7 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('THERAPEUTIC AREAS',
         style: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.3)),
-      const SizedBox(height: 44),
+      const SizedBox(height: 32),
       if (mobile) ...[
         // Mobile: pager controls + selected card detail
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -691,7 +691,7 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
             child: _tabCard(index: i, mobile: false),
           )),
         )),
-        const SizedBox(height: 72),
+        const SizedBox(height: 48),
         _detail(mobile: false),
       ],
     ]);
