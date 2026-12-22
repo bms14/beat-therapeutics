@@ -676,8 +676,8 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
           const SizedBox(height: 28),
           Text('SUPPORTING PUBLICATIONS',
             style: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.2)),
-          for (int idx = 0; idx < pubs.length; idx++)
-            _pubLink(pubs[idx], showDivider: idx < pubs.length - 1, mobile: true),
+          const SizedBox(height: 4),
+          for (final p in pubs) _pubLink(p, mobile: true),
         ],
       ] else ...[
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -704,18 +704,15 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
 
   Widget _pubLink(({String label, String url, String year}) p, {bool showDivider = false, bool mobile = false}) {
     if (mobile) {
-      // Mobile: single cyan text block "Label, Year" — no arrow icon, divider between
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        InkWell(
-          onTap: () => openExternal(p.url),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Text('${p.label}, ${p.year}',
-              style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6), height: 1.5)),
-          ),
+      // Mobile: single cyan text block "Label, Year" — tightly stacked, no divider
+      return InkWell(
+        onTap: () => openExternal(p.url),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text('${p.label}, ${p.year}',
+            style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: const Color(0xFF0095B6), height: 1.45)),
         ),
-        if (showDivider) Container(height: 1, color: const Color(0xFFE2EAF0)),
-      ]);
+      );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       InkWell(
@@ -746,19 +743,23 @@ class _TherapeuticAreasState extends State<_TherapeuticAreas> {
         style: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w700, color: cyan, letterSpacing: 1.3)),
       const SizedBox(height: 32),
       if (mobile) ...[
-        // Mobile: pager controls + selected card detail
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          IconButton(
-            onPressed: () => setState(() => selected = (selected + 3) % 4),
-            icon: const Icon(Icons.arrow_back, color: navy, size: 20),
+        // Mobile: compact left-aligned pager ← 1/4 →, then detail
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          InkWell(
+            onTap: () => setState(() => selected = (selected + 3) % 4),
+            child: const Padding(padding: EdgeInsets.all(4),
+              child: Icon(Icons.arrow_back, color: cyan, size: 20)),
           ),
+          const SizedBox(width: 14),
           Text('${selected + 1} / 4', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: cyan)),
-          IconButton(
-            onPressed: () => setState(() => selected = (selected + 1) % 4),
-            icon: const Icon(Icons.arrow_forward, color: navy, size: 20),
+          const SizedBox(width: 14),
+          InkWell(
+            onTap: () => setState(() => selected = (selected + 1) % 4),
+            child: const Padding(padding: EdgeInsets.all(4),
+              child: Icon(Icons.arrow_forward, color: cyan, size: 20)),
           ),
         ]),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
         _detail(mobile: true),
       ] else ...[
         // Desktop: 4 tabs in a row, detail below
