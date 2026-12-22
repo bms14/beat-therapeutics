@@ -213,7 +213,7 @@ class _NavigationState extends State<_Navigation> {
           InkWell(onTap: () => widget.go(0), child: Image.asset('assets/brand/logo_figma.png', height: 54, width: 142, fit: BoxFit.contain)),
           const Spacer(),
           if (!mobile) ...items.map((e) => Padding(padding: const EdgeInsets.only(left: 16),
-            child: e.$2 == 7 ? FilledButton(onPressed: () => widget.go(e.$2), style: FilledButton.styleFrom(backgroundColor: navy, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))), child: Text(e.$1, style: bodyStyle(14, color: Colors.white, weight: FontWeight.w600))) : TextButton(onPressed: () => widget.go(e.$2), child: Text(e.$1, style: bodyStyle(14, color: navy))))),
+            child: e.$2 == 7 ? FilledButton(onPressed: () => widget.go(e.$2), style: FilledButton.styleFrom(backgroundColor: navy, padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 18), minimumSize: const Size(0, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))), child: Text(e.$1, style: bodyStyle(14, color: Colors.white, weight: FontWeight.w600))) : TextButton(onPressed: () => widget.go(e.$2), child: Text(e.$1, style: bodyStyle(14, color: navy))))),
           if (mobile) IconButton(onPressed: () => setState(() => expanded = !expanded),
             icon: Icon(expanded ? Icons.close : Icons.menu, color: navy), tooltip: 'Open menu'),
         ]),
