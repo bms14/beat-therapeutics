@@ -872,78 +872,100 @@ class _TeamState extends State<_Team> {
       'https://www.linkedin.com/in/lucio-lara-santos-aaba7517/', 'https://orcid.org/0000-0002-0521-5655', 'mailto:lucio.santos@beattherapeutics.com'
     ),
   ];
+  Widget _buildCard(int i, {required bool mobile}) {
+    final m = members[i];
+    final isExpanded = expanded.contains(i);
+
+    final icons = Row(mainAxisSize: MainAxisSize.min, children: [
+      IconButton(tooltip: 'LinkedIn — ${m.$1}', onPressed: () => openExternal(m.$5),
+        padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+        icon: const Text('in', style: TextStyle(color: navy, fontSize: 16, fontWeight: FontWeight.bold))),
+      const SizedBox(width: 18),
+      IconButton(tooltip: 'ORCID — ${m.$1}', onPressed: () => openExternal(m.$6),
+        padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+        icon: const Text('iD', style: TextStyle(color: Color(0xFF668B17), fontSize: 15, fontWeight: FontWeight.bold))),
+      const SizedBox(width: 18),
+      IconButton(tooltip: 'Email — ${m.$1}', onPressed: () => openExternal(m.$7),
+        padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+        icon: const Icon(Icons.mail_outline, color: slate, size: 17)),
+    ]);
+
+    final moreButton = TextButton(
+      onPressed: () => setState(() => expanded.add(i)),
+      style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      child: Text('More  +', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
+    );
+
+    final closeButton = TextButton(
+      onPressed: () => setState(() => expanded.remove(i)),
+      style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      child: Text('Close  ×', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          CircleAvatar(radius: 43, backgroundColor: const Color(0xFFE8F0F5),
+            backgroundImage: m.$3.isNotEmpty ? AssetImage(m.$3) : null,
+            child: m.$3.isEmpty ? const Icon(Icons.person_outline, size: 34, color: slate) : null),
+          const SizedBox(width: 18),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(m.$1, style: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: navy)),
+            const SizedBox(height: 6),
+            Text(m.$2, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
+          ])),
+        ]),
+        const SizedBox(height: 18),
+        if (!mobile || isExpanded) ...[
+          Text(m.$4, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
+          const SizedBox(height: 18),
+        ],
+        // Spacer pushes the footer row to the bottom so cards of varying
+        // bio length still line up when wrapped in IntrinsicHeight.
+        const Spacer(),
+        Padding(
+          padding: const EdgeInsets.only(left: 104),
+          child: mobile
+            ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                isExpanded ? closeButton : moreButton,
+                icons,
+              ])
+            : Row(mainAxisAlignment: MainAxisAlignment.end, children: [icons]),
+        ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading('Team', 'The people advancing BBIT20'),
-      Wrap(spacing: 17, runSpacing: 17, children: members.asMap().entries.map((entry) {
-        final i = entry.key; final m = entry.value;
-        final isExpanded = expanded.contains(i);
-
-        final icons = Row(mainAxisSize: MainAxisSize.min, children: [
-          IconButton(tooltip: 'LinkedIn — ${m.$1}', onPressed: () => openExternal(m.$5),
-            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: const Text('in', style: TextStyle(color: navy, fontSize: 16, fontWeight: FontWeight.bold))),
-          const SizedBox(width: 18),
-          IconButton(tooltip: 'ORCID — ${m.$1}', onPressed: () => openExternal(m.$6),
-            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: const Text('iD', style: TextStyle(color: Color(0xFF668B17), fontSize: 15, fontWeight: FontWeight.bold))),
-          const SizedBox(width: 18),
-          IconButton(tooltip: 'Email — ${m.$1}', onPressed: () => openExternal(m.$7),
-            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: const Icon(Icons.mail_outline, color: slate, size: 17)),
-        ]);
-
-        final moreButton = TextButton(
-          onPressed: () => setState(() => expanded.add(i)),
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-          child: Text('More  +', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
-        );
-
-        final closeButton = TextButton(
-          onPressed: () => setState(() => expanded.remove(i)),
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-          child: Text('Close  ×', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
-        );
-
-        return Container(
-          width: mobile ? double.infinity : 382,
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              CircleAvatar(radius: 43, backgroundColor: const Color(0xFFE8F0F5),
-                backgroundImage: m.$3.isNotEmpty ? AssetImage(m.$3) : null,
-                child: m.$3.isEmpty ? const Icon(Icons.person_outline, size: 34, color: slate) : null),
-              const SizedBox(width: 18),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(m.$1, style: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: navy)),
-                const SizedBox(height: 6),
-                Text(m.$2, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
-              ])),
-            ]),
-            const SizedBox(height: 18),
-            // Desktop always shows bio; mobile shows bio only when expanded
-            if (!mobile || isExpanded) ...[
-              Text(m.$4, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
-              const SizedBox(height: 18),
-            ],
-            // Footer row:
-            // - Desktop: icons only (bio is always visible, no need for More)
-            // - Mobile: More/Close on the left, icons on the right
-            Padding(
-              padding: const EdgeInsets.only(left: 104),
-              child: mobile
-                ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    isExpanded ? closeButton : moreButton,
-                    icons,
-                  ])
-                : Row(mainAxisAlignment: MainAxisAlignment.end, children: [icons]),
-            ),
-          ]),
-        );
-      }).toList()),
+      if (mobile)
+        Column(children: [
+          for (int i = 0; i < members.length; i++) Padding(
+            padding: EdgeInsets.only(bottom: i == members.length - 1 ? 0 : 17),
+            child: _buildCard(i, mobile: true),
+          ),
+        ])
+      else
+        // Desktop: 2 rows of 3 cards, each row IntrinsicHeight so cards align
+        Column(children: [
+          for (int r = 0; r < (members.length / 3).ceil(); r++) Padding(
+            padding: EdgeInsets.only(bottom: r == (members.length / 3).ceil() - 1 ? 0 : 17),
+            child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (int c = 0; c < 3; c++) ...[
+                if (r * 3 + c < members.length)
+                  Expanded(child: _buildCard(r * 3 + c, mobile: false))
+                else
+                  const Expanded(child: SizedBox()),
+                if (c < 2) const SizedBox(width: 17),
+              ],
+            ])),
+          ),
+        ]),
     ])));
   }
 }
