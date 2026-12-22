@@ -813,7 +813,7 @@ class _Story extends StatelessWidget {
     ));
     return FrameContainer(child: mobile
       ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, const SizedBox(height: 28), officialPlant])
-      : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: copy), const SizedBox(width: 36), Expanded(child: officialPlant)]));
+      : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: officialPlant), const SizedBox(width: 36), Expanded(child: copy)]));
   }
 }
 
