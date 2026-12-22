@@ -821,7 +821,15 @@ class _Story extends StatelessWidget {
     );
     return FrameContainer(child: mobile
       ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [officialPlant, const SizedBox(height: 28), copy])
-      : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: officialPlant), const SizedBox(width: 36), Expanded(child: copy)]));
+      // Desktop: image's top edge sits at the vertical middle of the headline.
+      : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Padding(
+            padding: const EdgeInsets.only(top: 96),
+            child: officialPlant,
+          )),
+          const SizedBox(width: 36),
+          Expanded(child: copy),
+        ]));
   }
 }
 
@@ -921,14 +929,17 @@ class _TeamState extends State<_Team> {
               Text(m.$4, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
               const SizedBox(height: 18),
             ],
-            // Footer row: left-aligned action, icons flush right
+            // Footer row:
+            // - Desktop: icons only (bio is always visible, no need for More)
+            // - Mobile: More/Close on the left, icons on the right
             Padding(
               padding: const EdgeInsets.only(left: 104),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                // On mobile: swap More ↔ Close when expanded. On desktop: always show More.
-                mobile && isExpanded ? closeButton : moreButton,
-                icons,
-              ]),
+              child: mobile
+                ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    isExpanded ? closeButton : moreButton,
+                    icons,
+                  ])
+                : Row(mainAxisAlignment: MainAxisAlignment.end, children: [icons]),
             ),
           ]),
         );
