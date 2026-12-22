@@ -276,7 +276,7 @@ class _Hero extends StatelessWidget {
           SizedBox(
             height: 420,
             width: double.infinity,
-            child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: const Alignment(-0.45, 0)),
+            child: Image.asset('assets/brand/hero_figma.png', fit: BoxFit.cover, alignment: const Alignment(0.35, 0)),
           ),
           // Top fade — blends from ice into image
           Positioned(top: 0, left: 0, right: 0, height: 170,
