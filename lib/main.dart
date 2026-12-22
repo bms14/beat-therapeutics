@@ -386,30 +386,89 @@ class _ScienceState extends State<_Science> {
         ),
     ]);
 
-    return Container(color: Colors.white, child: FrameContainer(paddingTop: 112, paddingBottom: 112, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [  // science-start
+    // Mobile-only widgets per Figma mobile FINAL
+    final mobileStageBody = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${stage + 1}'.padLeft(2, '0'),
+          style: bodyStyle(15, color: const Color(0xFF0095B6), weight: FontWeight.w600)),
+        const SizedBox(width: 12),
+        Expanded(child: Text(titles[stage],
+          style: bodyStyle(17, color: navy, weight: FontWeight.w600))),
+      ]),
+      const SizedBox(height: 12),
+      Padding(
+        padding: const EdgeInsets.only(left: 30),
+        child: Text(descriptions[stage], style: bodyStyle(14)),
+      ),
+      const SizedBox(height: 20),
+      InkWell(
+        onTap: () => setState(() => stage = (stage + 1) % titles.length),
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFFCED8E3)),
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text('Next stage', style: bodyStyle(13, color: navy, weight: FontWeight.w600)),
+            const SizedBox(width: 10),
+            const Icon(Icons.arrow_forward, size: 14, color: cyan),
+            const SizedBox(width: 10),
+            Text('${stage + 1} / ${titles.length}',
+              style: bodyStyle(13, color: slate)),
+          ]),
+        ),
+      ),
+    ]);
+
+    return Container(color: Colors.white, child: FrameContainer(paddingTop: mobile ? 72 : 112, paddingBottom: mobile ? 72 : 112, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [  // science-start
       const SectionHeading('Science and technology', 'Disrupting DNA repair to expose cancer vulnerabilities'),
       const SizedBox(height: 24),
       mobile
-        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [visual, const SizedBox(height: 48), progress])
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            visual,
+            const SizedBox(height: 24),
+            mobileStageBody,
+          ])
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 10, child: visual),
             const SizedBox(width: 96),
             Expanded(flex: 9, child: progress),
           ]),
-      const SizedBox(height: 96),
-      // Three pillars with icons
+      SizedBox(height: mobile ? 32 : 96),
+      // Three pillars — horizontal cards on mobile, grid of 3 on desktop
       LayoutBuilder(builder: (context, c) {
-        final cols = c.maxWidth < 600 ? 1 : 3;
         final pillars = <(String, String, String)>[
           ('assets/brand/pillar_01.png', 'First-in-class small molecule', 'A novel approach targeting the BRCA1–BARD1 interaction.'),
           ('assets/brand/pillar_02.png', 'Proprietary technology', ''),
           ('assets/brand/pillar_03.png', 'Overcoming therapeutic resistance', ''),
         ];
+        if (mobile) {
+          return Column(children: pillars.map((p) => Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: ice,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(children: [
+              SizedBox(
+                width: 44, height: 44,
+                child: Image.asset(p.$1, fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 32, color: cyan)),
+              ),
+              const SizedBox(width: 16),
+              Expanded(child: Text(p.$2,
+                style: bodyStyle(15, color: navy, weight: FontWeight.w600))),
+            ]),
+          )).toList());
+        }
         return Wrap(
           spacing: 24,
           runSpacing: 24,
           children: pillars.map((p) => SizedBox(
-            width: cols == 1 ? double.infinity : (c.maxWidth - 48) / 3,
+            width: (c.maxWidth - 48) / 3,
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
               Container(
                 width: 120, height: 120,
