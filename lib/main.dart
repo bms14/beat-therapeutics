@@ -803,14 +803,19 @@ class _Story extends StatelessWidget {
       const SizedBox(height: 22),
       Text('Today, BEAT Therapeutics brings together scientific, pharmaceutical and clinical expertise to advance this research towards the development of new treatment strategies for hard-to-treat cancers.', style: bodyStyle(17)),
     ]);
-    final officialPlant = ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(
-      'assets/brand/our_story_plant.jpg', width: double.infinity, height: mobile ? 350 : 480,
-      fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(
-        height: mobile ? 350 : 480, color: ice, alignment: Alignment.center,
-        child: Text('Approved Tabernaemontana elegans photograph\nExport from Figma (Our story)',
-          textAlign: TextAlign.center, style: bodyStyle(14)),
+    final officialPlant = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.asset(
+        'assets/brand/our_story_plant.jpg',
+        width: double.infinity,
+        fit: BoxFit.contain, // Show the whole photo (trunk + canopy) per Figma
+        errorBuilder: (context, error, stack) => Container(
+          height: mobile ? 350 : 480, color: ice, alignment: Alignment.center,
+          child: Text('Approved Tabernaemontana elegans photograph\nExport from Figma (Our story)',
+            textAlign: TextAlign.center, style: bodyStyle(14)),
+        ),
       ),
-    ));
+    );
     return FrameContainer(child: mobile
       ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [officialPlant, const SizedBox(height: 28), copy])
       : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: officialPlant), const SizedBox(width: 36), Expanded(child: copy)]));
