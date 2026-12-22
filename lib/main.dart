@@ -864,29 +864,57 @@ class _Team extends StatelessWidget {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading('Team', 'The people advancing BBIT20'),
-      Wrap(spacing: 17, runSpacing: 17, children: members.map((m) => Container(
-        width: mobile ? double.infinity : 382, padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          CircleAvatar(radius: 43, backgroundColor: const Color(0xFFE8F0F5), backgroundImage: m.$3.isNotEmpty ? AssetImage(m.$3) : null,
-            child: m.$3.isEmpty ? const Icon(Icons.person_outline, size: 34, color: slate) : null),
-          const SizedBox(width: 18), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(m.$1, style: bodyStyle(18, color: navy, weight: FontWeight.w700)), const SizedBox(height: 6),
-            Text(m.$2, style: bodyStyle(13)),
-          ])),
-        ]),
-        const SizedBox(height: 14),
-        if (!mobile) Text(m.$4, style: bodyStyle(13)),
-        if (mobile) TextButton(onPressed: () => showDialog<void>(context: context, builder: (context) => AlertDialog(title: Text(m.$1), content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(m.$2, style: bodyStyle(14, color: navy)), const SizedBox(height: 12), Text(m.$4, style: bodyStyle(15))])), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))])), child: const Text('More  +')),
-        const SizedBox(height: 8),
-        Wrap(spacing: 4, children: [
-          IconButton(tooltip: 'LinkedIn — ${m.$1}', onPressed: () => openExternal(m.$5), icon: const Text('in', style: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.bold))),
-          IconButton(tooltip: 'ORCID — ${m.$1}', onPressed: () => openExternal(m.$6), icon: const Text('iD', style: TextStyle(color: Color(0xFF668B17), fontSize: 18, fontWeight: FontWeight.bold))),
-          IconButton(tooltip: 'Email — ${m.$1}', onPressed: () => openExternal(m.$7), icon: const Icon(Icons.mail_outline, color: navy)),
-        ]),
-        ]),
-      )).toList()),
+      Wrap(spacing: 17, runSpacing: 17, children: members.map((m) {
+        final icons = Row(mainAxisSize: MainAxisSize.min, children: [
+          IconButton(tooltip: 'LinkedIn — ${m.$1}', onPressed: () => openExternal(m.$5),
+            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            icon: const Text('in', style: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.bold))),
+          IconButton(tooltip: 'ORCID — ${m.$1}', onPressed: () => openExternal(m.$6),
+            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            icon: const Text('iD', style: TextStyle(color: Color(0xFF668B17), fontSize: 18, fontWeight: FontWeight.bold))),
+          IconButton(tooltip: 'Email — ${m.$1}', onPressed: () => openExternal(m.$7),
+            padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            icon: const Icon(Icons.mail_outline, color: slate, size: 20)),
+        ]);
+        final moreButton = TextButton(
+          onPressed: () => showDialog<void>(context: context, builder: (context) => AlertDialog(
+            title: Text(m.$1),
+            content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(m.$2, style: bodyStyle(14, color: navy)),
+              const SizedBox(height: 12),
+              Text(m.$4, style: bodyStyle(15)),
+            ])),
+            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+          )),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          child: Text('More  +', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
+        );
+        return Container(
+          width: mobile ? double.infinity : 382,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              CircleAvatar(radius: 43, backgroundColor: const Color(0xFFE8F0F5),
+                backgroundImage: m.$3.isNotEmpty ? AssetImage(m.$3) : null,
+                child: m.$3.isEmpty ? const Icon(Icons.person_outline, size: 34, color: slate) : null),
+              const SizedBox(width: 18),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(m.$1, style: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: navy)),
+                const SizedBox(height: 6),
+                Text(m.$2, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
+              ])),
+            ]),
+            const SizedBox(height: 18),
+            if (!mobile) ...[
+              Text(m.$4, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
+              const SizedBox(height: 18),
+            ],
+            // "More +" left, icons right — all on one row
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [moreButton, icons]),
+          ]),
+        );
+      }).toList()),
     ])));
   }
 }
