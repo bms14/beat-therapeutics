@@ -989,20 +989,19 @@ class _Partners extends StatelessWidget {
     '22_mog.png',
   ];
   Widget logoRail(List<String> items) => SizedBox(
-    height: 140,
+    height: 110,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       itemCount: items.length,
       separatorBuilder: (_, __) => const SizedBox(width: 40),
-      // Fixed-width slots; fitWidth makes each logo span the slot's full
-      // width and the rail height clips any overflow. This keeps all marks
-      // at a comparable horizontal scale instead of forcing their heights.
+      // Figma exports came in at ~108px tall (1x). Use their natural size
+      // via BoxFit.contain inside a 180×110 slot so wide and vertical marks
+      // (Os Melhores is 62×108) both fit without upscaling or overflow.
       itemBuilder: (context, i) => SizedBox(
         width: 180,
         child: Center(child: Image.asset(
           'assets/partners/figma/${items[i]}',
-          width: 180,
-          fit: BoxFit.fitWidth,
+          fit: BoxFit.contain,
         )),
       ),
     ),
