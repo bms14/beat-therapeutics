@@ -1044,22 +1044,49 @@ class NewsCard extends StatelessWidget {
   final News article;
   final double width;
   @override
-  Widget build(BuildContext context) => SizedBox(width: width, child: Card(
-    margin: EdgeInsets.zero,
-    clipBehavior: Clip.antiAlias, color: Colors.white, surfaceTintColor: Colors.white, elevation: 0,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFFE3EAF1))),
-    child: InkWell(onTap: () => Navigator.pushNamed(context, '/news/${article.id}'),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        NewsArtwork(article: article, height: MediaQuery.sizeOf(context).width < 760 ? 180 : 225),
-        Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${article.category}   ·   ${article.date}', style: bodyStyle(11, color: cyan, weight: FontWeight.w700)),
-          const SizedBox(height: 15), Text(article.title, style: displayStyle(MediaQuery.sizeOf(context).width < 760 ? 24 : 27)),
-          const SizedBox(height: 12), Text(article.summary, style: bodyStyle(14)),
-          const SizedBox(height: 18), const Row(children: [Text('Read story', style: TextStyle(fontWeight: FontWeight.w700, color: navy)), SizedBox(width: 8), Icon(Icons.north_east, color: cyan, size: 17)]),
-        ])),
-      ]),
-    ),
-  ));
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    return SizedBox(width: width, child: Material(
+      color: Colors.white,
+      elevation: 0,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.pushNamed(context, '/news/${article.id}'),
+        child: Padding(
+          // Inner padding so the image stays inside the card with its own rounding
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: NewsArtwork(article: article, height: mobile ? 200 : 240),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 22, 10, 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // Meta: "PUBLICATION · 30 NOV 2026" per Figma Beat/Label
+                Text('${article.category.toUpperCase()}   ·   ${article.date.toUpperCase()}',
+                  style: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w600, color: cyan, letterSpacing: 1.0)),
+                const SizedBox(height: 18),
+                Text(article.title,
+                  style: GoogleFonts.newsreader(fontSize: mobile ? 24 : 26, fontWeight: FontWeight.w400, color: navy, height: 32/26)),
+                const SizedBox(height: 14),
+                Text(article.summary,
+                  style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w400, color: slate, height: 24/15)),
+                const SizedBox(height: 22),
+                Row(children: [
+                  Text('Read story',
+                    style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: navy)),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.north_east, color: cyan, size: 15),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    ));
+  }
 }
 
 class NewsGrid extends StatelessWidget {
@@ -1087,28 +1114,59 @@ class _LatestNewsState extends State<_LatestNews> {
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
-    return FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Expanded(child: const SectionHeading('Newsroom', 'Latest News from BEAT Therapeutics')),
-        if (!mobile) TextButton.icon(onPressed: () => Navigator.pushNamed(context, '/news'),
-          label: const Text('View all'), icon: const Icon(Icons.north_east)),
+    final count = widget.news.length;
+
+    final viewAllLink = InkWell(
+      onTap: () => Navigator.pushNamed(context, '/news'),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.north_east, color: cyan, size: 16),
+        const SizedBox(width: 8),
+        Text('View all',
+          style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: navy)),
       ]),
+    );
+
+    return Container(color: ice, child: FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (mobile) ...[
-        SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 580 : 520, child: PageView.builder(controller: controller,
+        const Eyebrow('Newsroom'),
+        const SizedBox(height: 20),
+        // Mobile uses the shorter headline "Latest News"
+        Text('Latest News',
+          style: GoogleFonts.newsreader(fontSize: 34, fontWeight: FontWeight.w300, color: navy, height: 42/34, letterSpacing: -0.34)),
+        const SizedBox(height: 28),
+        SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 580 : 540, child: PageView.builder(
+          controller: controller,
           onPageChanged: (i) => setState(() => selected = i),
-          itemCount: widget.news.length,
-          itemBuilder: (context, i) => NewsCard(article: widget.news[i], width: double.infinity))),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          IconButton(tooltip: 'Previous news', onPressed: () => controller.animateToPage(
-            (selected - 1 + widget.news.length) % widget.news.length, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut), icon: const Icon(Icons.chevron_left)),
-          Text('${(selected+1).toString().padLeft(2, '0')} / ${widget.news.length.toString().padLeft(2, '0')}', style: bodyStyle(14, color: cyan)),
-          IconButton(tooltip: 'Next news', onPressed: () => controller.animateToPage(
-            (selected + 1) % widget.news.length, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut), icon: const Icon(Icons.chevron_right)),
+          itemCount: count,
+          itemBuilder: (context, i) => NewsCard(article: widget.news[i], width: double.infinity),
+        )),
+        const SizedBox(height: 16),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          InkWell(
+            onTap: () => controller.animateToPage((selected - 1 + count) % count,
+              duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
+            child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_left, color: cyan, size: 22)),
+          ),
+          const SizedBox(width: 20),
+          Text('${(selected+1).toString().padLeft(2, '0')} / ${count.toString().padLeft(2, '0')}',
+            style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: cyan)),
+          const SizedBox(width: 20),
+          InkWell(
+            onTap: () => controller.animateToPage((selected + 1) % count,
+              duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
+            child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_right, color: cyan, size: 22)),
+          ),
         ]),
-        TextButton.icon(onPressed: () => Navigator.pushNamed(context, '/news'),
-          label: const Text('View all'), icon: const Icon(Icons.north_east)),
-      ] else NewsGrid(news: widget.news.take(3).toList()),
-    ]));
+        const SizedBox(height: 24),
+        viewAllLink,
+      ] else ...[
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          const Expanded(child: SectionHeading('Newsroom', 'Latest News from BEAT Therapeutics')),
+          Padding(padding: const EdgeInsets.only(bottom: 44), child: viewAllLink),
+        ]),
+        NewsGrid(news: widget.news.take(3).toList()),
+      ],
+    ])));
   }
 }
 
