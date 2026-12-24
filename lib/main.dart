@@ -902,38 +902,42 @@ class _TeamState extends State<_Team> {
       child: Text('Close  ×', style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w500, color: teal)),
     );
 
+    final headerRow = Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      CircleAvatar(radius: 43, backgroundColor: const Color(0xFFE8F0F5),
+        backgroundImage: m.$3.isNotEmpty ? AssetImage(m.$3) : null,
+        child: m.$3.isEmpty ? const Icon(Icons.person_outline, size: 34, color: slate) : null),
+      const SizedBox(width: 18),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(m.$1, style: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: navy)),
+        const SizedBox(height: 6),
+        Text(m.$2, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
+      ])),
+      // Desktop: icons sit at the top-right next to name/role.
+      // Mobile: icons stay in the footer row (rendered below).
+      if (!mobile) Padding(padding: const EdgeInsets.only(left: 12), child: icons),
+    ]);
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          CircleAvatar(radius: 43, backgroundColor: const Color(0xFFE8F0F5),
-            backgroundImage: m.$3.isNotEmpty ? AssetImage(m.$3) : null,
-            child: m.$3.isEmpty ? const Icon(Icons.person_outline, size: 34, color: slate) : null),
-          const SizedBox(width: 18),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(m.$1, style: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: navy)),
-            const SizedBox(height: 6),
-            Text(m.$2, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
-          ])),
-        ]),
+        headerRow,
         const SizedBox(height: 18),
         if (!mobile || isExpanded) ...[
           Text(m.$4, style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
           const SizedBox(height: 18),
         ],
-        // Spacer pushes the footer row to the bottom so cards of varying
-        // bio length still line up when wrapped in IntrinsicHeight.
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.only(left: 104),
-          child: mobile
-            ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                isExpanded ? closeButton : moreButton,
-                icons,
-              ])
-            : Row(mainAxisAlignment: MainAxisAlignment.end, children: [icons]),
-        ),
+        // Mobile footer: More/Close left, icons right. Desktop: none (icons are up top).
+        if (mobile) ...[
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.only(left: 104),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              isExpanded ? closeButton : moreButton,
+              icons,
+            ]),
+          ),
+        ],
       ]),
     );
   }
