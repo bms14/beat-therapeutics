@@ -487,14 +487,11 @@ class _ScienceState extends State<_Science> {
           children: pillars.map((p) => SizedBox(
             width: (c.maxWidth - 48) / 3,
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Container(
-                width: 120, height: 120,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: ice),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Image.asset(p.$1, fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 48, color: cyan)),
-                ),
+              // Figma: naked icon on white (no circular background)
+              SizedBox(
+                width: 110, height: 110,
+                child: Image.asset(p.$1, fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.science_outlined, size: 48, color: cyan)),
               ),
               const SizedBox(height: 16),
               // Beat/Subheading: Figtree SemiBold 22px, lineHeight 30
@@ -1207,13 +1204,14 @@ class _ContactState extends State<_Contact> {
     Widget field(String label, String placeholder, TextEditingController ctrl,
         {bool required = false, int lines = 1, TextInputType? keyboard}) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: const EdgeInsets.only(bottom: 22),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label.toUpperCase(), style: GoogleFonts.figtree(
-              fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: slate)),
-          const SizedBox(height: 6),
+              fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.04, color: slate)),
+          const SizedBox(height: 8),
           TextFormField(
             controller: ctrl, maxLines: lines, keyboardType: keyboard,
+            style: GoogleFonts.figtree(fontSize: 15, color: navy),
             validator: (s) {
               if (required && (s == null || s.trim().isEmpty)) return 'Required field';
               if (keyboard == TextInputType.emailAddress &&
@@ -1223,9 +1221,9 @@ class _ContactState extends State<_Contact> {
             },
             decoration: InputDecoration(
               hintText: placeholder,
-              hintStyle: bodyStyle(14, color: const Color(0xFFADB8C9)),
+              hintStyle: GoogleFonts.figtree(fontSize: 15, color: const Color(0xFFB1BCCC)),
               filled: true, fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: const BorderSide(color: Color(0xFFCDD5DF))),
@@ -1263,39 +1261,46 @@ class _ContactState extends State<_Contact> {
           )),
           const TextSpan(text: '.'),
         ])),
-        const SizedBox(height: 20),
-        SizedBox(
-          width: double.infinity,
+        const SizedBox(height: 22),
+        Align(
+          alignment: Alignment.centerLeft,
           child: FilledButton(
             onPressed: sending ? null : submit,
             style: FilledButton.styleFrom(
               backgroundColor: navy,
-              padding: const EdgeInsets.symmetric(vertical: 18),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              textStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w600),
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+              minimumSize: const Size(0, 52),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             child: Text(sending ? 'Sending...' : 'Send message'),
           ),
         ),
         if (feedback.isNotEmpty) Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: Text(feedback, style: bodyStyle(13,
-              color: feedback.contains('Thank you') ? const Color(0xFF2E7D32) : navy)),
+          padding: const EdgeInsets.only(top: 20),
+          child: Text(feedback, style: GoogleFonts.figtree(fontSize: 14, color: slate, height: 22/14)),
         ),
       ])),
     );
 
     final copy = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Eyebrow('Contact'),
-      const SizedBox(height: 18),
-      Text("Let's advance the next generation of cancer therapies",
-          style: displayStyle(mobile ? 37 : 51, color: Colors.white)),
-      const SizedBox(height: 28),
-      Text('We welcome discussions with investors, pharmaceutical companies and potential strategic partners interested in supporting the development of BBIT20.',
-          style: bodyStyle(17, color: const Color(0xFFBDCAD9))),
+      const Eyebrow('Contact'),
       const SizedBox(height: 20),
+      // Beat/H2 but on dark bg
+      Text("Let's advance the next generation of cancer therapies",
+        style: GoogleFonts.newsreader(
+          fontSize: mobile ? 34 : 48,
+          fontWeight: FontWeight.w300,
+          color: Colors.white,
+          height: 56/48,
+          letterSpacing: mobile ? -0.34 : -0.48,
+        )),
+      const SizedBox(height: 32),
+      Text('We welcome discussions with investors, pharmaceutical companies and potential strategic partners interested in supporting the development of BBIT20.',
+          style: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: const Color(0xFFBDCAD9), height: 26/16)),
+      const SizedBox(height: 22),
       Text("Interested in investment, collaboration or partnership opportunities? We'd love to hear from you.",
-          style: bodyStyle(17, color: const Color(0xFFBDCAD9))),
+          style: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: const Color(0xFFBDCAD9), height: 26/16)),
     ]);
 
     return Container(
