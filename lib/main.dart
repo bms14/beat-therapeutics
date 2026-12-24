@@ -1049,27 +1049,27 @@ class NewsCard extends StatelessWidget {
     return SizedBox(width: width, child: Material(
       color: Colors.white,
       elevation: 0,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.pushNamed(context, '/news/${article.id}'),
-        child: Padding(
-          // Inner padding so the image stays inside the card with its own rounding
-          padding: const EdgeInsets.all(14),
+      child: Ink(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE3EAF1), width: 1),
+        ),
+        child: InkWell(
+          onTap: () => Navigator.pushNamed(context, '/news/${article.id}'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: NewsArtwork(article: article, height: mobile ? 200 : 240),
-            ),
+            // Edge-to-edge image; outer card clips the top corners
+            NewsArtwork(article: article, height: mobile ? 220 : 260),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 22, 10, 10),
+              padding: const EdgeInsets.fromLTRB(26, 28, 26, 28),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // Meta: "PUBLICATION · 30 NOV 2026" per Figma Beat/Label
                 Text('${article.category.toUpperCase()}   ·   ${article.date.toUpperCase()}',
                   style: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w600, color: cyan, letterSpacing: 1.0)),
                 const SizedBox(height: 18),
                 Text(article.title,
-                  style: GoogleFonts.newsreader(fontSize: mobile ? 24 : 26, fontWeight: FontWeight.w400, color: navy, height: 32/26)),
+                  style: GoogleFonts.newsreader(fontSize: mobile ? 24 : 26, fontWeight: FontWeight.w500, color: navy, height: 32/26)),
                 const SizedBox(height: 14),
                 Text(article.summary,
                   style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w400, color: slate, height: 24/15)),
