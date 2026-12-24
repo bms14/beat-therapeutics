@@ -982,7 +982,9 @@ class _Partners extends StatelessWidget {
     '05_startup_ole.png', '06_bip_acceleration.png', '07_ready2scale.jpg',
     '08_ui_can.png', '09_iup25k.png', '10_innov_id.jpg',
     '11_premio_jovem_empreendedor.jpg', '12_prr.png', '13_born_from_knowledge.png',
-    '14_os_melhores_as_maiores.png', '15_eit_health_european.png',
+    '14_os_melhores_as_maiores.png',
+    // NOTE: '15_eit_health_european.png' removed from rotation — not in current
+    // Figma design. Asset file kept in assets/partners/figma/ for future reuse.
   ];
   static const network = [
     '16_ffup.png', '17_i3s.png', '18_fful.png', '19_uptec.png',
