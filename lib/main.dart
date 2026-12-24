@@ -1352,12 +1352,18 @@ class _ContactDetails extends StatelessWidget {
       paddingTop: mobile ? 48 : 64,
       paddingBottom: mobile ? 24 : 48,
       child: mobile
-        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (int i = 0; i < entries.length; i++) Padding(
-              padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 16),
-              child: entries[i],
-            ),
-          ])
+        // SizedBox forces the Column to use full width (otherwise FrameContainer's
+        // Center would centre narrow content horizontally and offset it from the
+        // 24px side margin used by the rest of the footer).
+        ? SizedBox(
+            width: double.infinity,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (int i = 0; i < entries.length; i++) Padding(
+                padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 16),
+                child: entries[i],
+              ),
+            ]),
+          )
         // Desktop: 3 equal columns; last column right-aligns its contents so
         // FOLLOW US ends flush with the right edge of the frame (per Figma).
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1398,18 +1404,17 @@ class _PrrSection extends StatelessWidget {
         paddingTop: 24,
         paddingBottom: 24,
         child: narrow
-            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // Scale image down so it doesn't dwarf the mobile viewport
-                SizedBox(
-                  width: double.infinity,
-                  child: Align(
+            ? SizedBox(
+                width: double.infinity,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 44, fit: BoxFit.contain),
                   ),
-                ),
-                const SizedBox(height: 16),
-                links,
-              ])
+                  const SizedBox(height: 16),
+                  links,
+                ]),
+              )
             : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: [
                 Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
                 links,
@@ -1467,11 +1472,14 @@ class _Footer extends StatelessWidget {
         paddingTop: 48,
         paddingBottom: 56,
         child: mobile
-          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Image.asset('assets/brand/logo_figma.png', width: 150, height: 60, fit: BoxFit.contain),
-              const SizedBox(height: 28),
-              rightCol,
-            ])
+          ? SizedBox(
+              width: double.infinity,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Image.asset('assets/brand/logo_figma.png', width: 150, height: 60, fit: BoxFit.contain),
+                const SizedBox(height: 28),
+                rightCol,
+              ]),
+            )
           : Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Image.asset('assets/brand/logo_figma.png', width: 170, height: 68, fit: BoxFit.contain),
               const Spacer(),
