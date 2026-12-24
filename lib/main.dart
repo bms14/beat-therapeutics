@@ -1364,12 +1364,11 @@ class _ContactDetails extends StatelessWidget {
               ),
             ]),
           )
-        // Desktop: 3 equal columns; last column right-aligns its contents so
-        // FOLLOW US ends flush with the right edge of the frame (per Figma).
+        // Desktop: 3 equal columns; ADDRESS left, EMAIL centred, FOLLOW US right
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: entries[0]),
-            Expanded(child: entries[1]),
-            Expanded(child: Align(alignment: Alignment.centerRight, child: entries[2])),
+            Expanded(child: Align(alignment: Alignment.topCenter, child: entries[1])),
+            Expanded(child: Align(alignment: Alignment.topRight, child: entries[2])),
           ]),
     ));
   }
