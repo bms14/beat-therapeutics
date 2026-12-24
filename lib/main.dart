@@ -1007,11 +1007,11 @@ class _Partners extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FrameContainer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text('Investment, Funding & Awards', style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
-    const SizedBox(height: 28),
+    const SizedBox(height: 12),
     logoRail(awards),
-    const SizedBox(height: 52),
+    const SizedBox(height: 44),
     Text('Research & Innovation Network', style: bodyStyle(18, color: navy, weight: FontWeight.w700)),
-    const SizedBox(height: 28),
+    const SizedBox(height: 12),
     logoRail(network),
   ]));
 }
