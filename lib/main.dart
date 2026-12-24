@@ -1387,18 +1387,21 @@ class _PrrSection extends StatelessWidget {
     );
     return Container(
       width: double.infinity,
-      color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: narrow ? 24 : 50, vertical: 20),
-      child: narrow
-          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
-              const SizedBox(height: 12),
-              links,
-            ])
-          : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
-              links,
-            ]),
+      color: ice,
+      child: FrameContainer(
+        paddingTop: 24,
+        paddingBottom: 24,
+        child: narrow
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
+                const SizedBox(height: 12),
+                links,
+              ])
+            : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: [
+                Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
+                links,
+              ]),
+      ),
     );
   }
 }
