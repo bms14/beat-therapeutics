@@ -1276,9 +1276,14 @@ class _ContactState extends State<_Contact> {
             child: Text(sending ? 'Sending...' : 'Send message'),
           ),
         ),
-        if (feedback.isNotEmpty) Padding(
-          padding: const EdgeInsets.only(top: 20),
-          child: Text(feedback, style: GoogleFonts.figtree(fontSize: 14, color: slate, height: 22/14)),
+        const SizedBox(height: 20),
+        // Confirmation message always visible (per Figma). Switches to the
+        // live feedback string once the user tries to submit.
+        Text(
+          feedback.isNotEmpty
+            ? feedback
+            : 'Confirmation message: Thank you for contacting BEAT Therapeutics. Your message has been received, and our team will get back to you.',
+          style: GoogleFonts.figtree(fontSize: 14, color: slate, height: 22/14),
         ),
       ])),
     );
