@@ -1324,15 +1324,17 @@ class _ContactDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
     final valueStyle = GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w600, color: navy, height: 24/16);
+    // Mobile uses a tighter gap between eyebrow and value (per Figma).
+    final gapEyebrowValue = mobile ? 6.0 : 14.0;
     final entries = <Widget>[
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Eyebrow('Address'),
-        const SizedBox(height: 14),
+        SizedBox(height: gapEyebrowValue),
         Text('Rua Alfredo Allen 455/461\n4200-135 Porto, Portugal', style: valueStyle),
       ]),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Eyebrow('Email'),
-        const SizedBox(height: 14),
+        SizedBox(height: gapEyebrowValue),
         InkWell(
           onTap: () => openExternal('mailto:info@beattherapeutics.com'),
           child: Text('info@beattherapeutics.com', style: valueStyle),
@@ -1340,7 +1342,7 @@ class _ContactDetails extends StatelessWidget {
       ]),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Eyebrow('Follow us'),
-        const SizedBox(height: 14),
+        SizedBox(height: gapEyebrowValue),
         InkWell(
           onTap: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'),
           child: Text('BEAT Therapeutics on LinkedIn', style: valueStyle),
@@ -1348,12 +1350,12 @@ class _ContactDetails extends StatelessWidget {
       ]),
     ];
     return Container(color: ice, child: FrameContainer(
-      paddingTop: 64,
-      paddingBottom: mobile ? 32 : 48,
+      paddingTop: mobile ? 48 : 64,
+      paddingBottom: mobile ? 24 : 48,
       child: mobile
         ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (int i = 0; i < entries.length; i++) Padding(
-              padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 28),
+              padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 20),
               child: entries[i],
             ),
           ])
