@@ -1276,14 +1276,9 @@ class _ContactState extends State<_Contact> {
             child: Text(sending ? 'Sending...' : 'Send message'),
           ),
         ),
-        const SizedBox(height: 20),
-        // Confirmation message always visible (per Figma). Switches to the
-        // live feedback string once the user tries to submit.
-        Text(
-          feedback.isNotEmpty
-            ? feedback
-            : 'Confirmation message: Thank you for contacting BEAT Therapeutics. Your message has been received, and our team will get back to you.',
-          style: GoogleFonts.figtree(fontSize: 14, color: slate, height: 22/14),
+        if (feedback.isNotEmpty) Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: Text(feedback, style: GoogleFonts.figtree(fontSize: 14, color: slate, height: 22/14)),
         ),
       ])),
     );
@@ -1328,12 +1323,43 @@ class _ContactDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
+    final valueStyle = GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w600, color: navy, height: 24/16);
     final entries = <Widget>[
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Eyebrow('ADDRESS'), Text('Rua Alfredo Allen 455/461\n4200-135 Porto, Portugal', style: bodyStyle(14, color: navy))]),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Eyebrow('EMAIL'), InkWell(onTap: () => openExternal('mailto:info@beattherapeutics.com'), child: Text('info@beattherapeutics.com', style: bodyStyle(14, color: navy)))]),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Eyebrow('FOLLOW US'), InkWell(onTap: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'), child: Text('BEAT Therapeutics on LinkedIn ↗', style: bodyStyle(14, color: navy)))]),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Eyebrow('Address'),
+        const SizedBox(height: 14),
+        Text('Rua Alfredo Allen 455/461\n4200-135 Porto, Portugal', style: valueStyle),
+      ]),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Eyebrow('Email'),
+        const SizedBox(height: 14),
+        InkWell(
+          onTap: () => openExternal('mailto:info@beattherapeutics.com'),
+          child: Text('info@beattherapeutics.com', style: valueStyle),
+        ),
+      ]),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Eyebrow('Follow us'),
+        const SizedBox(height: 14),
+        InkWell(
+          onTap: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'),
+          child: Text('BEAT Therapeutics on LinkedIn', style: valueStyle),
+        ),
+      ]),
     ];
-    return FrameContainer(paddingTop: 30, paddingBottom: 30, child: mobile ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final entry in entries) Padding(padding: const EdgeInsets.only(bottom: 20), child: entry)]) : Row(crossAxisAlignment: CrossAxisAlignment.start, children: entries.map((e) => Expanded(child: e)).toList()));
+    return Container(color: ice, child: FrameContainer(
+      paddingTop: 64,
+      paddingBottom: mobile ? 32 : 48,
+      child: mobile
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (int i = 0; i < entries.length; i++) Padding(
+              padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 28),
+              child: entries[i],
+            ),
+          ])
+        : Row(crossAxisAlignment: CrossAxisAlignment.start,
+            children: entries.map((e) => Expanded(child: e)).toList()),
+    ));
   }
 }
 
@@ -1380,57 +1406,58 @@ class _PrrSection extends StatelessWidget {
 class _Footer extends StatelessWidget {
   const _Footer({this.onContact});
   final VoidCallback? onContact;
+
+  Widget _link(BuildContext context, String label, VoidCallback onTap) => InkWell(
+    onTap: onTap,
+    child: Text(label,
+      style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w500, color: navy)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width < 760;
+    final sep = Text(' · ',
+      style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w400, color: slate));
+
     final rightCol = Column(
       crossAxisAlignment: mobile ? CrossAxisAlignment.start : CrossAxisAlignment.end,
       children: [
-        Text('BEAT Therapeutics · A University of Porto spin-off', style: bodyStyle(13, color: navy)),
-        const SizedBox(height: 4),
-        Text("Turning cancer's instability against it.", style: bodyStyle(13, color: slate)),
-        const SizedBox(height: 8),
+        Text('BEAT Therapeutics · A University of Porto spin-off',
+          style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w400, color: navy, height: 24/15)),
+        const SizedBox(height: 2),
+        Text("Turning cancer's instability against it.",
+          style: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w400, color: navy, height: 24/15)),
+        const SizedBox(height: 16),
         Wrap(
-          spacing: 4,
           alignment: mobile ? WrapAlignment.start : WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            TextButton(
-              onPressed: onContact ?? () => Navigator.pushNamed(context, '/?section=contact'),
-              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), minimumSize: Size.zero),
-              child: Text('Contact', style: bodyStyle(13, color: navy, weight: FontWeight.w500)),
-            ),
-            Text('·', style: bodyStyle(13, color: slate)),
-            TextButton(
-              onPressed: () => openExternal('https://www.linkedin.com/company/beat-therapeutics/'),
-              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), minimumSize: Size.zero),
-              child: Text('LinkedIn', style: bodyStyle(13, color: navy, weight: FontWeight.w500)),
-            ),
-            Text('·', style: bodyStyle(13, color: slate)),
-            TextButton(
-              onPressed: () => Navigator.pushNamed(context, '/privacy'),
-              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), minimumSize: Size.zero),
-              child: Text('Privacy Policy', style: bodyStyle(13, color: navy, weight: FontWeight.w500)),
-            ),
+            _link(context, 'Contact', onContact ?? () => Navigator.pushNamed(context, '/?section=contact')),
+            sep,
+            _link(context, 'LinkedIn', () => openExternal('https://www.linkedin.com/company/beat-therapeutics/')),
+            sep,
+            _link(context, 'Privacy Policy', () => Navigator.pushNamed(context, '/privacy')),
           ],
         ),
-        const SizedBox(height: 4),
-        Text('© 2026 BEAT Therapeutics. All rights reserved.', style: bodyStyle(12, color: slate)),
+        const SizedBox(height: 10),
+        Text('© 2026 BEAT Therapeutics. All rights reserved.',
+          style: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: slate, height: 22/14)),
       ],
     );
 
     return Container(
       color: ice,
       child: FrameContainer(
-        paddingTop: 40,
-        paddingBottom: 40,
+        paddingTop: 48,
+        paddingBottom: 56,
         child: mobile
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Image.asset('assets/brand/logo_figma.png', width: 140, height: 56, fit: BoxFit.contain),
-              const SizedBox(height: 20),
+              Image.asset('assets/brand/logo_figma.png', width: 150, height: 60, fit: BoxFit.contain),
+              const SizedBox(height: 28),
               rightCol,
             ])
-          : Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Image.asset('assets/brand/logo_figma.png', width: 160, height: 64, fit: BoxFit.contain),
+          : Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Image.asset('assets/brand/logo_figma.png', width: 170, height: 68, fit: BoxFit.contain),
               const Spacer(),
               rightCol,
             ]),
