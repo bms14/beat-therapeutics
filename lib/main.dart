@@ -1376,19 +1376,19 @@ class _PrrSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 900;
+    final linkStyle = GoogleFonts.figtree(fontSize: 13, color: cyan, height: 20/13);
     final links = Column(
       crossAxisAlignment: narrow ? CrossAxisAlignment.start : CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
-        TextButton(
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: narrow ? Alignment.centerLeft : Alignment.centerRight),
-          onPressed: () => openExternal('https://recuperarportugal.gov.pt/'),
-          child: Text('Mais informação em recuperarportugal.gov.pt', style: bodyStyle(13, color: cyan)),
+        InkWell(
+          onTap: () => openExternal('https://recuperarportugal.gov.pt/'),
+          child: Text('Mais informação em recuperarportugal.gov.pt', style: linkStyle),
         ),
-        TextButton(
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: narrow ? Alignment.centerLeft : Alignment.centerRight),
-          onPressed: () => openExternal(_fichaPdfUrl),
-          child: Text('Ficha de Projeto', style: bodyStyle(13, color: cyan, weight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        InkWell(
+          onTap: () => openExternal(_fichaPdfUrl),
+          child: Text('Ficha de Projeto', style: linkStyle.copyWith(fontWeight: FontWeight.w600)),
         ),
       ],
     );
@@ -1400,10 +1400,14 @@ class _PrrSection extends StatelessWidget {
         paddingBottom: 24,
         child: narrow
             ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // Fit image to available width so it doesn't overflow 24px
-                // side padding of FrameContainer on mobile
-                Image.asset('assets/prr/BARRA_LOGOS-01.png',
-                  fit: BoxFit.fitWidth, width: double.infinity),
+                // Scale image down so it doesn't dwarf the mobile viewport
+                SizedBox(
+                  width: double.infinity,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 44, fit: BoxFit.contain),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 links,
               ])
