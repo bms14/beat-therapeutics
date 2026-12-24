@@ -449,7 +449,7 @@ class _ScienceState extends State<_Science> {
       // Three pillars — horizontal cards on mobile, grid of 3 on desktop
       LayoutBuilder(builder: (context, c) {
         final pillars = <(String, String, String)>[
-          ('assets/brand/pillar_01.png', 'First-in-class small molecule', 'A novel approach targeting the BRCA1–BARD1 interaction.'),
+          ('assets/brand/pillar_01.png', 'First-in-class small molecule', ''),
           ('assets/brand/pillar_02.png', 'Proprietary technology', ''),
           ('assets/brand/pillar_03.png', 'Overcoming therapeutic resistance', ''),
         ];
