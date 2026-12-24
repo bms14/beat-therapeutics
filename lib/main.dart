@@ -1359,8 +1359,11 @@ class _ContactDetails extends StatelessWidget {
               child: entries[i],
             ),
           ])
-        : Row(crossAxisAlignment: CrossAxisAlignment.start,
-            children: entries.map((e) => Expanded(child: e)).toList()),
+        // Desktop: natural widths distributed with spaceBetween so FOLLOW US
+        // ends flush with the right edge of the frame, matching Figma.
+        : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: entries),
     ));
   }
 }
