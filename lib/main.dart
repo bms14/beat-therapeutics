@@ -1355,7 +1355,7 @@ class _ContactDetails extends StatelessWidget {
       child: mobile
         ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (int i = 0; i < entries.length; i++) Padding(
-              padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 20),
+              padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 16),
               child: entries[i],
             ),
           ])
@@ -1398,8 +1398,11 @@ class _PrrSection extends StatelessWidget {
         paddingBottom: 24,
         child: narrow
             ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Image.asset('assets/prr/BARRA_LOGOS-01.png', height: 56),
-                const SizedBox(height: 12),
+                // Fit image to available width so it doesn't overflow 24px
+                // side padding of FrameContainer on mobile
+                Image.asset('assets/prr/BARRA_LOGOS-01.png',
+                  fit: BoxFit.fitWidth, width: double.infinity),
+                const SizedBox(height: 16),
                 links,
               ])
             : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: [
