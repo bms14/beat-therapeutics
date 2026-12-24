@@ -1359,11 +1359,13 @@ class _ContactDetails extends StatelessWidget {
               child: entries[i],
             ),
           ])
-        // Desktop: natural widths distributed with spaceBetween so FOLLOW US
-        // ends flush with the right edge of the frame, matching Figma.
-        : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: entries),
+        // Desktop: 3 equal columns; last column right-aligns its contents so
+        // FOLLOW US ends flush with the right edge of the frame (per Figma).
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: entries[0]),
+            Expanded(child: entries[1]),
+            Expanded(child: Align(alignment: Alignment.centerRight, child: entries[2])),
+          ]),
     ));
   }
 }
